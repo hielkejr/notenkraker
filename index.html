@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Toonwijzer</title>
+<meta name="description" content="Toonladders, voortekens en grepen voor Bes-trompet, met kwintencirkel en toonsoortherkenning via de microfoon.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#45290f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="pictogrammen/pictogram-192.png">
+<link rel="apple-touch-icon" href="pictogrammen/vullend-192.png">
+<link rel="stylesheet" href="css/lettertype.css">
+<link rel="stylesheet" href="css/stijl.css">
+</head>
+<body>
+<main>
+  <section class="kies" aria-label="Toonsoort kiezen">
+    <div class="draaiknop">
+      <div class="loep klinkt" id="loep-klinkt" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="loep bes" id="loep-bes" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div id="knop" role="group" aria-label="Draaiknop met de kwintencirkel"></div>
+      <div class="hart"><span><i class="klinkt"></i>Klinkend</span><b id="klinkend"></b><span><i class="bes"></i>Bes-trompet</span><b id="trompet"></b></div>
+      <button type="button" class="opname" id="luister" aria-label="Luister mee" title="Luister mee">
+        <svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </section>
+  <section class="uitslag" id="uitslag" aria-label="Herkende toonsoort" hidden>
+    <canvas id="golf" aria-hidden="true" hidden></canvas>
+    <p id="gehoord" role="status"></p>
+    <div class="keuzes" id="keuzes"></div>
+  </section>
+  <section class="muziek">
+    <div class="kop" aria-live="polite">
+      <h1 id="titel"></h1>
+      <p id="voortekens"></p>
+    </div>
+    <div class="blad" style="margin-top:12px"><div class="noten" id="noten"></div></div>
+    <div class="legenda" style="margin-top:10px">
+      <span><i class="vol"></i>Grondtoon</span><span><i></i>Terts en kwint</span>
+      <button type="button" id="anders" class="klein" hidden></button>
+    </div>
+  </section>
+</main>
+<script src="js/symbolen.js"></script>
+<script src="js/muziek.js"></script>
+<script src="js/notenbalk.js"></script>
+<script src="js/draaiknop.js"></script>
+<script src="js/app.js"></script>
+<script src="js/toonsoort.js"></script>
+<script src="js/luisteren.js"></script>
+<script src="js/installeren.js"></script>
+<!-- Groot bestand, dus als laatste: de pagina werkt al terwijl dit laadt -->
+<script src="js/toonsoort-model.js"></script>
+</body>
+</html>

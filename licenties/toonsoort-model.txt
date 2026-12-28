@@ -1,0 +1,9 @@
+js/toonsoort-model.js
+
+Bijgetrainde en verkleinde versie van "key_cnn" uit madmom_models
+(https://github.com/CPJKU/madmom_models), van Filip Korzeniowski en Gerhard Widmer:
+"Genre-Agnostic Key Classification with Convolutional Neural Networks", ISMIR 2018.
+
+Licentie: Creative Commons Naamsvermelding-NietCommercieel-GelijkDelen 4.0 (CC BY-NC-SA 4.0)
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Dit bestand valt onder dezelfde licentie.

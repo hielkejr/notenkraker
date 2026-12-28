@@ -1,1 +1,26 @@
-# toonwijzer
+# Toonwijzer
+
+Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonladder, voortekens en grepen. De app herkent ook de toonsoort van muziek via de microfoon. Dat gebeurt helemaal op het apparaat zelf; er wordt niets opgenomen of verstuurd.
+
+De app is te installeren vanuit de browser en werkt daarna ook zonder internet.
+
+## Opbouw
+
+Statische webapp zonder bouwstap; `index.html` is het beginpunt.
+
+- `js/muziek.js`: theorie (spelling, transpositie, grepen).
+- `js/notenbalk.js`: tekent de noten. `js/symbolen.js`: muzieksymbolen als paden.
+- `js/draaiknop.js`: de kwintencirkel. `js/app.js`: verbindt alles.
+- `js/luisteren.js`: microfoonknop. `js/toonsoort.js` en `js/toonsoort-model.js`: de toonsoortherkenning.
+- `js/installeren.js` en `sw.js`: werken zonder internet en nieuwe versies ophalen.
+
+Draai na elke wijziging `node maak-sw.mjs`. Zonder die stap krijgen bestaande gebruikers de wijziging niet te zien.
+
+Lokaal bekijken: `python3 -m http.server` en dan `http://localhost:8000`.
+
+## Licenties van onderdelen
+
+- Letter Libre Caslon Text en muzieksymbolen uit Bravura: SIL Open Font License 1.1.
+- Neuraal netwerk in `js/toonsoort-model.js`: bijgetrainde versie van "key_cnn" uit [madmom_models](https://github.com/CPJKU/madmom_models) van Filip Korzeniowski en Gerhard Widmer, CC BY-NC-SA 4.0. Niet voor commercieel gebruik.
+
+De volledige teksten staan in `licenties/`.

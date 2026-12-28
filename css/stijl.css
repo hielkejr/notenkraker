@@ -1,0 +1,77 @@
+:root{color-scheme:dark;--goud:#c0914d;--creme:#f5dfb3;--bruin:#3b2110;--rood:#8a2432;
+  --koper:conic-gradient(from 300deg,#f7e2ae,#cda052 70deg,#80581f 150deg,#b98a3f 210deg,#80581f 260deg,#dfb566 320deg,#f7e2ae);
+  --koper-diep:conic-gradient(from 120deg,#f7e2ae,#cda052 70deg,#80581f 150deg,#b98a3f 210deg,#80581f 260deg,#dfb566 320deg,#f7e2ae)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{min-height:100%;background:#24130a radial-gradient(circle at 50% 190px,#4a2d17,#24130a 75%) no-repeat}
+body{margin:0;color:#fbeed3;font:16px/1.4 'Libre Caslon Text',Georgia,serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffd98f;outline-offset:2px}
+main{max-width:600px;margin:auto;padding:14px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;text-align:center}
+.kies{display:grid;gap:14px}
+h1{font-size:clamp(32px,9vw,46px);font-weight:400;line-height:1.1;margin:0;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+p{margin:4px 0 0}#voortekens{font-size:15px;color:var(--creme)}
+
+.draaiknop{container-type:inline-size;position:relative;width:min(100%,340px);aspect-ratio:1;margin:auto;border-radius:50%;
+  background:var(--koper);
+  box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.6)}
+.draaiknop:before{content:'';position:absolute;inset:1.8%;border-radius:50%;background:radial-gradient(#23140a 45%,#150a04);box-shadow:inset 0 3px 9px #000}
+.loep{position:absolute;z-index:3;width:16.6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;pointer-events:none;
+  border:2px solid transparent;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.75);transition:left .25s,top .25s}
+.loep span{position:absolute;transform:translate(-50%,-50%);font-size:6.7cqw;line-height:1.02;white-space:pre;text-align:center;color:#fff3d6;}
+.loep[data-ring=mineur] span{font-size:5.1cqw}.loep .dubbel{font-size:4.8cqw}.loep[data-ring=mineur] .dubbel{font-size:4.1cqw}
+.loep.bes span{color:var(--bruin)}
+.klinkt{background:linear-gradient(#97293a,#7f1f2e)}
+.loep.klinkt{background:linear-gradient(#97293a,#7f1f2e) padding-box,var(--koper) border-box}
+.bes{background:linear-gradient(#fffaf0,#ebdfc8)}
+.loep.bes{background:linear-gradient(#fffaf0,#ebdfc8) padding-box,var(--koper) border-box}
+.draaiknop:after{content:'';position:absolute;inset:15.7%;border-radius:50%;border:1.5px solid #a87a38} /* plat lijntje, één vlak */
+#knop{position:absolute;z-index:2;inset:0;border-radius:50%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#knop:active{cursor:grabbing}
+#knop button{position:absolute;width:14.6%;height:14.6%;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:none;color:var(--creme);font-size:5.4cqw;line-height:1.05;white-space:pre;cursor:inherit}
+#knop .mineur{width:13.4%;height:13.4%;font-size:4.4cqw}#knop .dubbel{font-size:4cqw}#knop .mineur.dubbel{font-size:3.4cqw}
+.hart{position:absolute;z-index:2;inset:31%;border-radius:50%;display:grid;place-content:center;color:#fbeed3;pointer-events:none; /* gat: kleur van de achtergrond */
+  background:linear-gradient(#472b16,#3b2211) padding-box,var(--koper-diep) border-box;
+  border:3px solid transparent;box-shadow:inset 0 7px 13px rgba(0,0,0,.65),inset 0 0 4px rgba(0,0,0,.55),0 1px 0 rgba(255,225,170,.25)}
+.hart span{font-size:3.5cqw;line-height:1.3}.hart b{font-size:5.6cqw;font-weight:400;line-height:1.1}.hart .lang{font-size:4.1cqw;line-height:1.5}.hart b+span{margin-top:4px}
+.hart i{flex:none;display:inline-block;width:2.7cqw;height:2.7cqw;margin-right:5px;border-radius:50%;border:1px solid #f5dfb3}
+
+.blad{border-radius:8px;padding:14px 6px 8px;background:linear-gradient(#fbf4e2,#eddfc0);box-shadow:0 5px 12px rgba(0,0,0,.45)}
+.noten{position:relative;display:flex}.noten svg{position:relative;display:block;flex:none}.noten .lijnen{position:absolute;left:0;top:0}
+.schuif{position:relative;flex:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-mask:linear-gradient(90deg,transparent,#000 14px calc(100% - 14px),transparent);mask:linear-gradient(90deg,transparent,#000 14px calc(100% - 14px),transparent);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.schuif::-webkit-scrollbar{display:none}
+.schuif:focus-visible{outline:2px solid var(--rood);outline-offset:2px}
+.blad text{font-family:inherit;text-anchor:middle}.naam{font-size:13px}.nr{font-size:10px;fill:#6b4a2c}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;align-items:center;font-size:14px;min-height:46px}
+.legenda i{display:inline-block;width:20px;height:13px;border-radius:7px;margin-right:6px;vertical-align:-1px;background:#f6ecd5;border:2px solid var(--rood);box-shadow:0 0 0 1px #f0c9a0}
+.legenda .vol{background:var(--rood)}
+.klein{min-height:44px;padding:4px 14px;border-radius:22px;border:1px solid var(--goud);background:rgba(28,14,6,.45);color:var(--creme);font-size:14px}
+/* Luisterknop in de hoek naast de cirkel */
+.opname{position:absolute;z-index:4;right:0;bottom:0;width:clamp(46px,14.5cqw,64px);aspect-ratio:1;padding:0;display:grid;place-items:center;border:0;border-radius:50%;
+  background:linear-gradient(#fffaf0,#e6d8c1);color:var(--bruin);box-shadow:0 4px 7px rgba(0,0,0,.45),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(90,55,20,.25)}
+.opname svg{width:54%}.opname .stop,.opname.aan .mic{display:none}.opname.aan .stop{display:block;color:var(--rood)}
+#golf{display:block;width:min(100%,320px);height:40px;margin:0 auto 6px}
+.uitslag{padding:12px 14px;border-radius:14px;background:rgba(12,5,1,.5);box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}
+.uitslag p{margin:0}
+.keuzes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.keuzes:empty{display:none}
+@media(prefers-reduced-motion:reduce){.loep{transition:none}}
+
+/* Liggend: links de cirkel over de volle hoogte, rechts de bladmuziek met de luisterknop */
+@media(min-width:560px) and (orientation:landscape){
+  html{background-image:radial-gradient(circle at 25% 50%,#4a2d17,#24130a 75%)}
+  main{max-width:1240px;grid-template-columns:auto minmax(0,1fr);gap:14px clamp(16px,3vw,40px);align-items:center;align-content:center;min-height:100vh;padding:12px clamp(14px,2vw,24px)}
+  .kies{grid-row:1/3}.muziek{grid-area:1/2}.uitslag{grid-area:2/2}
+  .draaiknop{width:clamp(280px,min(94vh - 16px,48vw),560px)}
+  .noten{--schaal:1.2}
+}
+@media(min-width:560px) and (max-height:520px) and (orientation:landscape){
+  main{gap:4px 18px;padding-block:8px}.noten{--schaal:.92}
+  .kop{display:flex;gap:14px;justify-content:center;align-items:baseline}h1{font-size:26px}#voortekens{margin:0;font-size:14px}
+  .blad{margin-top:4px!important;padding:8px 6px 4px}.legenda{margin-top:9px!important;min-height:44px}
+  .uitslag{padding:6px 12px}.keuzes{margin-top:4px}
+}
+@media(min-width:700px) and (orientation:portrait){main{max-width:720px;gap:20px;padding-top:28px}.draaiknop{width:430px}}
+/* Telefoon: compacter, zodat knop en notenbalk samen in beeld zijn */
+@media(max-width:659px) and (orientation:portrait){
+  main,.kies{gap:10px}main{padding-top:10px}.draaiknop{width:min(100%,344px)}
+  h1{font-size:32px}#voortekens{margin-top:1px;font-size:15px}.blad{padding-top:10px}
+}

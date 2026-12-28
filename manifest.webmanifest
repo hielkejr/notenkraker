@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Toonwijzer",
+  "short_name": "Toonwijzer",
+  "description": "Toonladders, voortekens en grepen voor Bes-trompet, met toonsoortherkenning.",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#24130a",
+  "theme_color": "#45290f",
+  "icons": [
+    { "src": "pictogrammen/pictogram-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "pictogrammen/pictogram-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "pictogrammen/vullend-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "pictogrammen/vullend-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
