@@ -136,10 +136,23 @@ public class MainActivity extends Activity {
         Trilling(Context context) {
             this.context = context;
             motor = context.getSystemService(Vibrator.class);
-            tikje = Build.VERSION.SDK_INT >= 30
-                    && motor.areAllEffectsSupported(VibrationEffect.EFFECT_CLICK) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
-                    ? VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
-                    : VibrationEffect.createOneShot(25, VibrationEffect.DEFAULT_AMPLITUDE);
+            tikje = lichtTikje();
+        }
+
+        /** Een klik op ruim halve kracht, of wat daar op dit toestel het dichtst bij komt. */
+        private VibrationEffect lichtTikje() {
+            if (Build.VERSION.SDK_INT >= 30) {
+                if (motor.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+                    return VibrationEffect.startComposition()
+                            .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.6f).compose();
+                }
+                if (motor.areAllEffectsSupported(VibrationEffect.EFFECT_TICK) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES) {
+                    return VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK);
+                }
+            }
+            return motor.hasAmplitudeControl()
+                    ? VibrationEffect.createOneShot(20, 130)
+                    : VibrationEffect.createOneShot(17, VibrationEffect.DEFAULT_AMPLITUDE);
         }
 
         @JavascriptInterface
