@@ -123,16 +123,18 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Voor js/trillen.js. Stuurt de trilmotor rechtstreeks aan: performHapticFeedback doet op sommige
-     * toestellen niets, omdat het afhangt van een aparte instelling voor trillen bij aanraken.
+     * Voor js/trillen.js. Stuurt de trilmotor rechtstreeks aan, zodat het tikje sterk genoeg is.
+     * Het telt voor Android als trillen bij aanraken: staat dat uit, dan trilt de app niet.
      */
     public static class Trilling {
         private static final AudioAttributes SOORT =
-                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build();
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build();
+        private final Context context;
         private final Vibrator motor;
         private final VibrationEffect tikje;
 
         Trilling(Context context) {
+            this.context = context;
             motor = context.getSystemService(Vibrator.class);
             tikje = Build.VERSION.SDK_INT >= 30
                     && motor.areAllEffectsSupported(VibrationEffect.EFFECT_CLICK) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
@@ -142,6 +144,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void tik() {
+            // Vanaf Android 13 controleert het systeem de instelling zelf
+            if (Build.VERSION.SDK_INT < 33 && Settings.System.getInt(
+                    context.getContentResolver(), Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return;
             motor.vibrate(tikje, SOORT);
         }
     }
