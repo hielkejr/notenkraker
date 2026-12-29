@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="achtergrond">#45290f</color>
+    <color name="pictogram_achtergrond">#24130a</color>
+    <style name="Toonwijzer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/achtergrond</item>
+        <item name="android:statusBarColor">@color/achtergrond</item>
+        <item name="android:navigationBarColor">@color/pictogram_achtergrond</item>
+        <item name="android:colorAccent">#f5dfb3</item>
+    </style>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="geen_verbinding">Geen verbinding</string>
+    <string name="eerste_keer">De eerste keer is internet nodig. Daarna werkt Toonwijzer ook zonder.</string>
+    <string name="opnieuw">Opnieuw</string>
+    <string name="microfoon_uit">Microfoon staat uit</string>
+    <string name="microfoon_uitleg">Sta de microfoon toe bij Machtigingen in de app-instellingen.</string>
+    <string name="instellingen">Instellingen</string>
+    <string name="annuleren">Annuleren</string>
+</resources>

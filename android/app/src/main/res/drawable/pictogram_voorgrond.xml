@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android toont van de 108dp alleen het midden van 72dp; daar past het hele pictogram in -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/pictogram"
+    android:inset="16.6%" />

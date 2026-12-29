@@ -4,6 +4,10 @@ Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonla
 
 De app is te installeren vanuit de browser en werkt daarna ook zonder internet.
 
+## Android-app
+
+Er is ook een kleine Android-app die deze webapp toont. De APK staat bij [Releases](https://github.com/hielkejr/toonwijzer/releases); de code staat in [`android/`](android/README.md).
+
 ## Opbouw
 
 Statische webapp zonder bouwstap; `index.html` is het beginpunt.
