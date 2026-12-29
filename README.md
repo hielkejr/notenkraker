@@ -16,7 +16,7 @@ Statische webapp zonder bouwstap; `index.html` is het beginpunt.
 - `js/notenbalk.js`: tekent de noten. `js/symbolen.js`: muzieksymbolen als paden.
 - `js/draaiknop.js`: de kwintencirkel. `js/app.js`: verbindt alles.
 - `js/luisteren.js`: microfoonknop. `js/toonsoort.js` en `js/toonsoort-model.js`: de toonsoortherkenning.
-- `js/trillen.js`: voelbare tikjes bij de kwintencirkel en de microfoonknop.
+- `js/trillen.js`: voelbaar tikje bij elke stap van de kwintencirkel.
 - `js/installeren.js` en `sw.js`: werken zonder internet en nieuwe versies ophalen.
 
 Draai na elke wijziging `node maak-sw.mjs`. Zonder die stap krijgen bestaande gebruikers de wijziging niet te zien.

@@ -122,9 +122,8 @@ public class MainActivity extends Activity {
     /** Voor js/trillen.js. Loopt via Android zelf, dus volgt de trilinstelling van het toestel. */
     private class Trilling {
         @JavascriptInterface
-        public void tril(String soort) {
-            int effect = "stand".equals(soort) ? HapticFeedbackConstants.CLOCK_TICK : HapticFeedbackConstants.VIRTUAL_KEY;
-            web.post(() -> web.performHapticFeedback(effect));
+        public void tik() {
+            web.post(() -> web.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK));
         }
     }
 

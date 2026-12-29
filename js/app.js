@@ -23,7 +23,7 @@ globalThis.TrompetApp = (() => {
 
   const knop = Draaiknop($('knop'), [$('loep-klinkt'), $('loep-bes')], (stand, modus) => {
     const kwint = M.gangbaar(stand);
-    if (kwint !== staat.kwint || modus !== staat.modus) Trillen.stand();
+    if (kwint !== staat.kwint || modus !== staat.modus) tikje();
     Object.assign(staat, { modus, kwint });
     toon();
   });
