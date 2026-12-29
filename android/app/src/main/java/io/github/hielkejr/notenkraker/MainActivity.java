@@ -4,14 +4,17 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.Settings;
-import android.view.HapticFeedbackConstants;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -47,7 +50,7 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);
         web.setWebViewClient(new Pagina());
         web.setWebChromeClient(new Microfoon());
-        web.addJavascriptInterface(new Trilling(), "NotenkrakerApp");
+        web.addJavascriptInterface(new Trilling(this), "NotenkrakerApp");
 
         FrameLayout kader = new FrameLayout(this);
         kader.addView(web);
@@ -119,11 +122,27 @@ public class MainActivity extends Activity {
         return "https".equals(u.getScheme()) && HOST.equals(u.getHost());
     }
 
-    /** Voor js/trillen.js. Loopt via Android zelf, dus volgt de trilinstelling van het toestel. */
-    private class Trilling {
+    /**
+     * Voor js/trillen.js. Stuurt de trilmotor rechtstreeks aan: performHapticFeedback doet op sommige
+     * toestellen niets, omdat het afhangt van een aparte instelling voor trillen bij aanraken.
+     */
+    public static class Trilling {
+        private static final AudioAttributes SOORT =
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build();
+        private final Vibrator motor;
+        private final VibrationEffect tikje;
+
+        Trilling(Context context) {
+            motor = context.getSystemService(Vibrator.class);
+            tikje = Build.VERSION.SDK_INT >= 30
+                    && motor.areAllEffectsSupported(VibrationEffect.EFFECT_CLICK) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
+                    ? VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+                    : VibrationEffect.createOneShot(25, VibrationEffect.DEFAULT_AMPLITUDE);
+        }
+
         @JavascriptInterface
         public void tik() {
-            web.post(() -> web.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK));
+            motor.vibrate(tikje, SOORT);
         }
     }
 

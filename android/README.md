@@ -2,7 +2,7 @@
 
 Kleine app die de webapp op https://hielkejr.github.io/notenkraker/ toont. Wijzigingen aan de webapp komen vanzelf mee; een nieuwe APK is alleen nodig als er iets in deze map verandert.
 
-- Vraagt alleen internet en, bij de eerste keer luisteren, de microfoon.
+- Gebruikt internet, trillen en, bij de eerste keer luisteren na toestemming, de microfoon.
 - Geeft het tikje uit `js/trillen.js` door aan het toestel.
 - De eerste keer is internet nodig; daarna werkt de app ook zonder.
 - Werkt vanaf Android 8.
