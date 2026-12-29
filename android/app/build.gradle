@@ -7,11 +7,11 @@ def sleutelBestand = findProperty('sleutel') ? new File(findProperty('sleutel'))
 if (sleutelBestand) sleutelBestand.withInputStream { sleutel.load(it) }
 
 android {
-    namespace 'io.github.hielkejr.toonwijzer'
+    namespace 'io.github.hielkejr.notenkraker'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'io.github.hielkejr.toonwijzer'
+        applicationId 'io.github.hielkejr.notenkraker'
         minSdk 26
         targetSdk 36
         // Bij elke nieuwe APK ophogen, anders weigert Android de update

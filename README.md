@@ -1,4 +1,4 @@
-# Toonwijzer
+# Notenkraker
 
 Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonladder, voortekens en grepen. De app herkent ook de toonsoort van muziek via de microfoon. Dat gebeurt helemaal op het apparaat zelf; er wordt niets opgenomen of verstuurd.
 
@@ -6,7 +6,7 @@ De app is te installeren vanuit de browser en werkt daarna ook zonder internet.
 
 ## Android-app
 
-Er is ook een kleine Android-app die deze webapp toont. [Download de APK](https://hielkejr.github.io/toonwijzer/android/Toonwijzer.apk); de code staat in [`android/`](android/README.md).
+Er is ook een kleine Android-app die deze webapp toont. [Download de APK](https://hielkejr.github.io/notenkraker/android/Notenkraker.apk); de code staat in [`android/`](android/README.md).
 
 ## Opbouw
 

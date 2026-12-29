@@ -9,8 +9,8 @@
 
     <application
         android:icon="@mipmap/pictogram"
-        android:label="Toonwijzer"
-        android:theme="@style/Toonwijzer">
+        android:label="Notenkraker"
+        android:theme="@style/Notenkraker">
         <!-- configChanges: draaien van het scherm mag de pagina niet opnieuw laden -->
         <activity
             android:name=".MainActivity"

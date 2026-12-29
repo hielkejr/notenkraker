@@ -1,4 +1,4 @@
-package io.github.hielkejr.toonwijzer;
+package io.github.hielkejr.notenkraker;
 
 import android.Manifest;
 import android.app.Activity;
@@ -24,10 +24,10 @@ import android.widget.FrameLayout;
 
 import java.util.Arrays;
 
-/** Toont de webapp Toonwijzer. De service worker van de webapp zorgt voor gebruik zonder internet. */
+/** Toont de webapp Notenkraker. De service worker van de webapp zorgt voor gebruik zonder internet. */
 public class MainActivity extends Activity {
     private static final String HOST = "hielkejr.github.io";
-    private static final String PAD = "/toonwijzer/";
+    private static final String PAD = "/notenkraker/";
     private static final String ADRES = "https://" + HOST + PAD;
     private static final int VRAAG_MICROFOON = 1;
 
