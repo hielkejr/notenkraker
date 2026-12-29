@@ -4,14 +4,17 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.Settings;
-import android.view.HapticFeedbackConstants;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -47,7 +50,7 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);
         web.setWebViewClient(new Pagina());
         web.setWebChromeClient(new Microfoon());
-        web.addJavascriptInterface(new Trilling(), "NotenkrakerApp");
+        web.addJavascriptInterface(new Trilling(this), "NotenkrakerApp");
 
         FrameLayout kader = new FrameLayout(this);
         kader.addView(web);
@@ -119,11 +122,40 @@ public class MainActivity extends Activity {
         return "https".equals(u.getScheme()) && HOST.equals(u.getHost());
     }
 
-    /** Voor js/trillen.js. Loopt via Android zelf, dus volgt de trilinstelling van het toestel. */
-    private class Trilling {
+    /**
+     * Voor js/trillen.js. Stuurt de trilmotor rechtstreeks aan, zodat het tikje sterk genoeg is.
+     * Het telt voor Android als trillen bij aanraken: staat dat uit, dan trilt de app niet.
+     */
+    public static class Trilling {
+        private static final AudioAttributes SOORT =
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build();
+        private final Context context;
+        private final Vibrator motor;
+
+        Trilling(Context context) {
+            this.context = context;
+            motor = context.getSystemService(Vibrator.class);
+        }
+
+        /** Een tikje met een sterkte van 0 tot 1. De website kiest de sterkte. */
         @JavascriptInterface
-        public void tik() {
-            web.post(() -> web.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK));
+        public void tril(double sterkte) {
+            // Vanaf Android 13 controleert het systeem de instelling zelf
+            if (Build.VERSION.SDK_INT < 33 && Settings.System.getInt(
+                    context.getContentResolver(), Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return;
+            motor.vibrate(tikje(Math.max(0, Math.min(1, sterkte))), SOORT);
+        }
+
+        private VibrationEffect tikje(double s) {
+            if (Build.VERSION.SDK_INT >= 30
+                    && motor.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+                return VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, (float) s).compose();
+            }
+            // Zonder regelbare motor maakt alleen de duur verschil
+            return motor.hasAmplitudeControl()
+                    ? VibrationEffect.createOneShot(Math.round(12.5 + 12.5 * s), (int) Math.round(25 + 175 * s))
+                    : VibrationEffect.createOneShot(Math.round(5 + 20 * s), VibrationEffect.DEFAULT_AMPLITUDE);
         }
     }
 
