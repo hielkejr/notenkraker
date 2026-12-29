@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+// De ondertekensleutel staat nooit in de repository. Geef het pad mee met
+// -Psleutel=/pad/naar/sleutel.properties; zonder dat is de APK niet ondertekend.
+def sleutel = new Properties()
+def sleutelBestand = findProperty('sleutel') ? new File(findProperty('sleutel')) : null
+if (sleutelBestand) sleutelBestand.withInputStream { sleutel.load(it) }
+
+android {
+    namespace 'io.github.hielkejr.notenkraker'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.hielkejr.notenkraker'
+        minSdk 26
+        targetSdk 36
+        // Bij elke nieuwe APK ophogen, anders weigert Android de update
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (sleutelBestand) uitgave {
+            storeFile new File(sleutelBestand.parentFile, sleutel.bestand)
+            storePassword sleutel.wachtwoord
+            keyAlias sleutel.alias
+            keyPassword sleutel.wachtwoord
+        }
+    }
+    buildTypes {
+        release { if (sleutelBestand) signingConfig signingConfigs.uitgave }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
