@@ -131,36 +131,31 @@ public class MainActivity extends Activity {
                 new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build();
         private final Context context;
         private final Vibrator motor;
-        private final VibrationEffect tikje;
 
         Trilling(Context context) {
             this.context = context;
             motor = context.getSystemService(Vibrator.class);
-            tikje = lichtTikje();
         }
 
-        /** Een klik op ruim halve kracht, of wat daar op dit toestel het dichtst bij komt. */
-        private VibrationEffect lichtTikje() {
-            if (Build.VERSION.SDK_INT >= 30) {
-                if (motor.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)) {
-                    return VibrationEffect.startComposition()
-                            .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.6f).compose();
-                }
-                if (motor.areAllEffectsSupported(VibrationEffect.EFFECT_TICK) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES) {
-                    return VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK);
-                }
-            }
-            return motor.hasAmplitudeControl()
-                    ? VibrationEffect.createOneShot(20, 130)
-                    : VibrationEffect.createOneShot(17, VibrationEffect.DEFAULT_AMPLITUDE);
-        }
-
+        /** Een tikje met een sterkte van 0 tot 1. De website kiest de sterkte. */
         @JavascriptInterface
-        public void tik() {
+        public void tril(double sterkte) {
             // Vanaf Android 13 controleert het systeem de instelling zelf
             if (Build.VERSION.SDK_INT < 33 && Settings.System.getInt(
                     context.getContentResolver(), Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return;
-            motor.vibrate(tikje, SOORT);
+            motor.vibrate(tikje(Math.max(0, Math.min(1, sterkte))), SOORT);
+        }
+
+        private VibrationEffect tikje(double s) {
+            if (Build.VERSION.SDK_INT >= 30
+                    && motor.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+                return VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, (float) s).compose();
+            }
+            // Zonder regelbare motor maakt alleen de duur verschil
+            return motor.hasAmplitudeControl()
+                    ? VibrationEffect.createOneShot(Math.round(12.5 + 12.5 * s), (int) Math.round(25 + 175 * s))
+                    : VibrationEffect.createOneShot(Math.round(5 + 20 * s), VibrationEffect.DEFAULT_AMPLITUDE);
         }
     }
 
