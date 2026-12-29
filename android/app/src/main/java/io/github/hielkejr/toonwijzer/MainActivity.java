@@ -9,7 +9,9 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.Settings;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
@@ -28,6 +30,8 @@ public class MainActivity extends Activity {
     private static final String PAD = "/toonwijzer/";
     private static final String ADRES = "https://" + HOST + PAD;
     private static final int VRAAG_MICROFOON = 1;
+
+    private static long laatsteHerstart;
 
     private WebView web;
     private PermissionRequest wachtend;
@@ -71,6 +75,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        ((ViewGroup) web.getParent()).removeView(web);
         web.destroy();
         super.onDestroy();
     }
@@ -159,8 +164,15 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-            // Android heeft het webproces gestopt, bijvoorbeeld door geheugengebrek: opnieuw beginnen
-            recreate();
+            // Android heeft het webproces gestopt, bijvoorbeeld door geheugengebrek: opnieuw beginnen.
+            // Gebeurt het meteen weer, dan sluiten in plaats van eindeloos herstarten.
+            long nu = SystemClock.elapsedRealtime();
+            if (laatsteHerstart != 0 && nu - laatsteHerstart < 30_000) {
+                finish();
+            } else {
+                laatsteHerstart = nu;
+                recreate();
+            }
             return true;
         }
     }
