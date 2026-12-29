@@ -11,8 +11,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.view.HapticFeedbackConstants;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
@@ -45,6 +47,7 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);
         web.setWebViewClient(new Pagina());
         web.setWebChromeClient(new Microfoon());
+        web.addJavascriptInterface(new Trilling(), "NotenkrakerApp");
 
         FrameLayout kader = new FrameLayout(this);
         kader.addView(web);
@@ -114,6 +117,15 @@ public class MainActivity extends Activity {
 
     private static boolean isEigen(Uri u) {
         return "https".equals(u.getScheme()) && HOST.equals(u.getHost());
+    }
+
+    /** Voor js/trillen.js. Loopt via Android zelf, dus volgt de trilinstelling van het toestel. */
+    private class Trilling {
+        @JavascriptInterface
+        public void tril(String soort) {
+            int effect = "stand".equals(soort) ? HapticFeedbackConstants.CLOCK_TICK : HapticFeedbackConstants.VIRTUAL_KEY;
+            web.post(() -> web.performHapticFeedback(effect));
+        }
     }
 
     private class Microfoon extends WebChromeClient {

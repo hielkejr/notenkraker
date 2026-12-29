@@ -22,7 +22,9 @@ globalThis.TrompetApp = (() => {
   const kort = k => (Math.abs(k.kwint) === 6 ? [k, M.andereSpelling(k)] : [k]).map(naamKort);
 
   const knop = Draaiknop($('knop'), [$('loep-klinkt'), $('loep-bes')], (stand, modus) => {
-    Object.assign(staat, { modus, kwint: M.gangbaar(stand) });
+    const kwint = M.gangbaar(stand);
+    if (kwint !== staat.kwint || modus !== staat.modus) Trillen.stand();
+    Object.assign(staat, { modus, kwint });
     toon();
   });
 

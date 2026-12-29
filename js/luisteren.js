@@ -100,7 +100,7 @@
   }
   function stop() { luisteraar?.stop(); toonStand(false); sluit(); }
 
-  knop.addEventListener('click', () => luisteraar ? stop() : start());
+  knop.addEventListener('click', () => { Trillen.knop(); if (luisteraar) stop(); else start(); });
   // Zelf een toonsoort kiezen ruimt de oude uitslag op
   $('knop').addEventListener('pointerdown', () => { if (!luisteraar) sluit(); });
   addEventListener('pagehide', () => { if (luisteraar) stop(); });

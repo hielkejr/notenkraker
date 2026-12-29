@@ -15,8 +15,8 @@ android {
         minSdk 26
         targetSdk 36
         // Bij elke nieuwe APK ophogen, anders weigert Android de update
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
     signingConfigs {
         if (sleutelBestand) uitgave {
