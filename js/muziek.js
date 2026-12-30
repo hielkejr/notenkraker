@@ -56,7 +56,7 @@ globalThis.Muziek = (() => {
       const midi = 12 * (octaaf + 1) + HALF[stap % 7] + teken;
       if (midi < LAAG || midi > HOOG) continue;
       lijst.push({ naam: naam({ letter, teken }), teken, los, stap, octaaf, midi, greep: greep(midi),
-        rol: hoger ? 'verhoogd' : { 0: 'grondtoon', 2: 'terts', 4: 'kwint' }[trap] || '' });
+        rol: hoger ? 'verhoogd' : !trap ? 'grondtoon' : (k.modus === 'mineur' ? [2, 3, 4, 6] : [1, 2, 4, 5]).includes(trap) ? 'penta' : '' });
     }
     return lijst;
   };
