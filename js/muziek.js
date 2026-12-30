@@ -43,16 +43,20 @@ globalThis.Muziek = (() => {
 
   // Alle noten van de toonsoort van de laagste gewone noot (F#3) tot en met de G boven hoge C (G6), zoals genoteerd
   const LAAG = 54, HOOG = 91;
-  const noten = k => {
+  // Bij harmonisch mineur is de zevende toon verhoogd, bij melodisch mineur (omhoog) de zesde en zevende
+  const verhoogd = (k, soort, trap) => k.modus === 'mineur' && ((soort === 'harmonisch' && trap === 6) || (soort === 'melodisch' && trap >= 5));
+  const noten = (k, soort = 'zuiver') => {
     const i0 = LADDER.indexOf(grondtoon(k).letter);
     const tekens = Object.fromEntries(voortekens(k).map(v => [v[0], v[1] === '#' ? 1 : -1]));
     const lijst = [];
     for (let stap = 24; stap <= 47; stap++) {      // F3 t/m A6, ruim genomen
-      const letter = LADDER[stap % 7], teken = tekens[letter] || 0, octaaf = Math.floor(stap / 7);
+      const letter = LADDER[stap % 7], trap = mod(stap - i0, 7), hoger = verhoogd(k, soort, trap);
+      const teken = (tekens[letter] || 0) + (hoger ? 1 : 0), octaaf = Math.floor(stap / 7);
+      const los = hoger ? ['herstel', 'kruis', 'dubbelkruis'][teken] : '';   // teken voor de noot zelf
       const midi = 12 * (octaaf + 1) + HALF[stap % 7] + teken;
       if (midi < LAAG || midi > HOOG) continue;
-      lijst.push({ naam: naam({ letter, teken }), stap, octaaf, midi, greep: greep(midi),
-        rol: { 0: 'grondtoon', 2: 'terts', 4: 'kwint' }[mod(stap - i0, 7)] || '' });
+      lijst.push({ naam: naam({ letter, teken }), teken, los, stap, octaaf, midi, greep: greep(midi),
+        rol: hoger ? 'verhoogd' : { 0: 'grondtoon', 2: 'terts', 4: 'kwint' }[trap] || '' });
     }
     return lijst;
   };

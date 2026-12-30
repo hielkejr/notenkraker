@@ -28,8 +28,8 @@ globalThis.TrompetApp = (() => {
     toon();
   });
 
-  let breedte = 0;
-  function tekenNoten() { breedte = $('noten').clientWidth; Notenbalk.teken($('noten'), trompet()); }
+  let breedte = 0, soort = 'zuiver';               // soort mineur; begint altijd zuiver
+  function tekenNoten() { breedte = $('noten').clientWidth; Notenbalk.teken($('noten'), trompet(), soort); }
 
   function toon(direct) {
     const k = klinkend(), t = trompet();
@@ -43,8 +43,12 @@ globalThis.TrompetApp = (() => {
       $(id).classList.toggle('lang', $(id).textContent.length > 5);
     }
     $('titel').textContent = M.toonsoortNaam(t);
-    const v = M.voortekens(t), soort = t.kwint > 0 ? ['kruis', 'kruisen'] : ['mol', 'mollen'];
-    $('voortekens').textContent = v.length ? `${v.length} ${soort[+(v.length > 1)]}: ${v.join(' ')}` : 'Geen kruisen of mollen';
+    const v = M.voortekens(t), woord = t.kwint > 0 ? ['kruis', 'kruisen'] : ['mol', 'mollen'];
+    $('voortekens').textContent = v.length ? `${v.length} ${woord[+(v.length > 1)]}: ${v.join(' ')}` : 'Geen kruisen of mollen';
+    const mineur = t.modus === 'mineur';
+    $('soorten').hidden = !mineur;
+    $('verhoogd').hidden = !mineur || soort === 'zuiver';
+    for (const b of $('soorten').children) b.setAttribute('aria-pressed', b.dataset.soort === soort);
     tekenNoten();
     const ander = M.andereSpelling(t);
     $('anders').hidden = !ander;
@@ -56,6 +60,10 @@ globalThis.TrompetApp = (() => {
     const s = sleutel(trompet());
     staat.anders[s] = !staat.anders[s];
     toon();
+  });
+  $('soorten').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { soort = b.dataset.soort; toon(); }
   });
   toon(true);
   const maat = new ResizeObserver(() => { if ($('noten').clientWidth !== breedte) tekenNoten(); });

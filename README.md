@@ -1,6 +1,6 @@
 # Notenkraker
 
-Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonladder, voortekens en grepen. De app herkent ook de toonsoort van muziek via de microfoon. Dat gebeurt helemaal op het apparaat zelf; er wordt niets opgenomen of verstuurd.
+Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonladder, voortekens en grepen. Bij mineur kies je tussen zuiver, harmonisch en melodisch. De app herkent ook de toonsoort van muziek via de microfoon. Dat gebeurt helemaal op het apparaat zelf; er wordt niets opgenomen of verstuurd.
 
 De app is te installeren vanuit de browser en werkt daarna ook zonder internet.
 

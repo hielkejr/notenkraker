@@ -36,9 +36,12 @@
       <h1 id="titel"></h1>
       <p id="voortekens"></p>
     </div>
+    <div class="soorten" id="soorten" role="group" aria-label="Soort mineur" hidden>
+      <button type="button" data-soort="zuiver">Zuiver</button><button type="button" data-soort="harmonisch">Harmonisch</button><button type="button" data-soort="melodisch">Melodisch</button>
+    </div>
     <div class="blad" style="margin-top:12px"><div class="noten" id="noten"></div></div>
     <div class="legenda" style="margin-top:10px">
-      <span><i class="vol"></i>Grondtoon</span><span><i></i>Terts en kwint</span>
+      <span><i class="grondtoon"></i>Grondtoon</span><span><i class="terts"></i>Terts</span><span><i class="kwint"></i>Kwint</span><span id="verhoogd" hidden><i class="verhoogd"></i>Verhoogd</span>
       <button type="button" id="anders" class="klein" hidden></button>
     </div>
   </section>
