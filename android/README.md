@@ -4,6 +4,7 @@ Kleine app die de webapp op https://hielkejr.github.io/notenkraker/ toont. Wijzi
 
 - Gebruikt internet, trillen en, bij de eerste keer luisteren na toestemming, de microfoon.
 - Geeft het tikje uit `js/trillen.js` door aan het toestel.
+- Trekt het verloop van de pagina door achter de systeembalken; de pagina zelf blijft ertussen.
 - De eerste keer is internet nodig; daarna werkt de app ook zonder.
 - Werkt vanaf Android 8.
 
