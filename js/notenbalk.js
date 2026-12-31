@@ -1,6 +1,6 @@
 // Tekent de noten met grepen op één rij. Sleutel en voortekens staan vast, de noten schuiven eronder.
 globalThis.Notenbalk = (() => {
-  const INKT = '#2f1a0b', DX = 26, RAND = 12, STRAAL = 10.5;    // DX: ruimte per noot, RAND: vóór de eerste en na de laatste
+  const INKT = '#2f1a0b', DX = 30, RAND = 12, STRAAL = 10.5;    // DX: ruimte per noot, RAND: vóór de eerste en na de laatste
   const y = stap => 90 - 4 * (stap - 30);          // stap 30 = E4, onderste lijn
   const KRUIS = [38, 35, 39, 36, 33, 37, 34], MOL = [34, 37, 33, 36, 32, 35, 31];
   const symbool = (n, x, yy, kleur = INKT) =>
@@ -16,12 +16,12 @@ globalThis.Notenbalk = (() => {
 
   const TEKENS = { '-1': 'mol', 1: 'kruis', 2: 'dubbelkruis' };
 
-  function noot(t, x, los, rol) {
+  function noot(t, x, los, cirkel) {
     let s = '';
     const yy = y(t.stap);
     // Gekleurde cirkel achter de noot, met de balklijnen er weer overheen; kleuren per rol staan in stijl.css
-    if (rol) {
-      s += `<circle class="cirkel ${rol}" cx="${x}" cy="${yy}" r="${STRAAL}"/>`;
+    if (cirkel) {
+      s += `<circle class="cirkel ${t.rol}" cx="${x}" cy="${yy}" r="${STRAAL}"/>`;
       for (let l = 58; l <= 90; l += 8) {
         const b = Math.sqrt(Math.max(0, STRAAL ** 2 - (l - yy) ** 2));
         if (b) s += `<path d="M${x - b} ${l}h${2 * b}" stroke="${INKT}" stroke-width=".9"/>`;
@@ -33,20 +33,20 @@ globalThis.Notenbalk = (() => {
     for (let l = 50; l >= yy; l -= 8) hulplijn(l);
     s += symbool('noot', x - 6.75, yy);
     if (los) s += symbool(los, x - (los === 'mol' ? 15 : 16.5), yy);
-    if (rol) s += `<rect x="${x - 12}" y="${ONDER + 4}" width="24" height="18" rx="9" class="pil ${rol}"/>`;
-    return s + `<text x="${x}" y="${ONDER + 17.5}" class="naam ${rol}${t.naam.length > 2 ? ' lang' : ''}">${t.naam}</text>`;
+    if (t.rol) s += `<rect x="${x - 12}" y="${ONDER + 4}" width="24" height="18" rx="9" class="pil ${t.rol}"/>`;
+    return s + `<text x="${x}" y="${ONDER + 17.5}" class="naam ${t.rol}${t.naam.length > 2 ? ' lang' : ''}">${t.naam}</text>`;
   }
 
   // Tekent in el en zet de toonladder van grondtoon tot grondtoon in het midden,
   // of zo dicht erbij als kan zonder een leeg stuk naast de eerste of laatste noot
-  // voor: voortekens voor de noten in plaats van bij de sleutel. uit: rollen zonder markering.
+  // voor: voortekens voor de noten in plaats van bij de sleutel. uit: rollen zonder cirkel achter de noot.
   // behoud: laat dezelfde noten in beeld staan
   function teken(el, k, soort, { voor = false, uit = [], behoud = false } = {}) {
     const oud = behoud && el.querySelector('.schuif'), m = el.maat;
     const plek = oud && m && ((oud.scrollLeft + oud.clientWidth / 2) / m.schaal - m.links) / m.dx;   // noot in het midden
     const noten = Muziek.noten(k, soort), n = Math.abs(k.kwint), breedte = el.clientWidth;
-    // Zo groot dat er ook met 7 voortekens ruim een octaaf in beeld is
-    const schaal = Math.min(parseFloat(getComputedStyle(el).getPropertyValue('--schaal')) || 1.5, breedte / (94 + 8.7 * DX));
+    // Zo groot dat er ook met 7 voortekens een octaaf in beeld is
+    const schaal = Math.min(parseFloat(getComputedStyle(el).getPropertyValue('--schaal')) || 1.5, breedte / (94 + 8 * DX));
     const vast = 38 + (voor ? 0 : n * 8);
     let kop = symbool('sleutel', 5, 82);
     if (!voor) (k.kwint > 0 ? KRUIS : MOL).slice(0, n).forEach((stap, i) =>
@@ -62,7 +62,7 @@ globalThis.Notenbalk = (() => {
       svg(vast, schaal, kop, 'aria-hidden="true"') +
       `<div class="schuif" tabindex="0" role="region" aria-label="Noten, schuif opzij voor lager en hoger">${
         svg(breed, schaal, `<defs><radialGradient id="parel" cx=".35" cy=".28"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3eae0"/><stop offset="1" stop-color="#cdbfb0"/></radialGradient></defs>` +
-          noten.map((t, i) => noot(t, links + (i + .5) * dx, los(t), uit.includes(t.rol) ? '' : t.rol)).join(''),
+          noten.map((t, i) => noot(t, links + (i + .5) * dx, los(t), t.rol && !uit.includes(t.rol))).join(''),
           `role="img" aria-label="${Muziek.toonsoortNaam(k)}${k.modus === 'mineur' ? ' ' + soort : ''}: ${tekst}"`)}</div>` +
       // De sleutel met de voortekens is een knop, als er iets te verplaatsen valt
       (n ? `<button type="button" class="sleutel" aria-label="Voortekens voor de noten" aria-pressed="${voor}" style="top:${(44 - BOVEN) * schaal}px;width:${vast * schaal}px;height:${70 * schaal}px"></button>` : '');

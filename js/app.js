@@ -3,7 +3,7 @@
 globalThis.TrompetApp = (() => {
   const $ = id => document.getElementById(id), M = Muziek;
   const OPSLAG = 'trompet-app';
-  const staat = { modus: 'majeur', kwint: 0, anders: {}, voor: false, uit: [] };   // voor: voortekens voor de noten; uit: markeringen die uit staan
+  const staat = { modus: 'majeur', kwint: 0, anders: {}, voor: false, uit: [] };   // voor: voortekens voor de noten; uit: rollen zonder cirkel achter de noot
   try {
     const o = JSON.parse(localStorage.getItem(OPSLAG)) || {};
     if (['majeur', 'mineur'].includes(o.modus)) staat.modus = o.modus;
@@ -80,7 +80,7 @@ globalThis.TrompetApp = (() => {
     bewaar();
     if (!e.detail) $('noten').querySelector('.sleutel').focus({ preventScroll: true });   // bediend met toetsen
   });
-  // Tik in de legenda: markering aan of uit
+  // Tik in de legenda: cirkel achter de noten aan of uit; de namen blijven gekleurd
   $('markeringen').addEventListener('click', e => {
     const rol = e.target.closest('button')?.dataset.rol;
     if (!rol) return;
