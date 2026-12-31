@@ -76,7 +76,7 @@ globalThis.TrompetApp = (() => {
   $('noten').addEventListener('click', e => {
     if (!e.target.closest('.sleutel')) return;
     staat.voor = !staat.voor;
-    tekenNoten(true);
+    Notenbalk.wissel($('noten'), trompet(), soort, { voor: staat.voor, uit: staat.uit });
     bewaar();
     if (!e.detail) $('noten').querySelector('.sleutel').focus({ preventScroll: true });   // bediend met toetsen
   });

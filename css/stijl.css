@@ -44,6 +44,7 @@ p{margin:4px 0 0}#voortekens{font-size:15px;color:var(--creme)}
 .legenda{display:flex;flex-wrap:wrap;gap:6px 13px;justify-content:center;align-items:center;font-size:14px;min-height:46px}
 .legenda i{display:inline-block;width:20px;height:13px;border-radius:7px;margin-right:5px;vertical-align:-1px;background:var(--vol);border:1px solid #f0c9a0}
 #markeringen{display:flex;flex-wrap:wrap;justify-content:center}#markeringen button{height:40px;padding:0 6px;border:0;background:none}
+.vlucht{position:absolute!important;z-index:2;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .sleutel{position:absolute;z-index:1;left:0;padding:0;border:0;border-radius:6px;background:none}.sleutel:focus-visible{outline:2px solid var(--rood)}
 /* Kleur per rol: cirkel achter de noot, en naam en legenda in de volle kleur */
 .grondtoon{--vol:#8a2432;--licht:#dd8d8b}.penta{--vol:#7d5a38;--licht:#cfae84}.verhoogd{--vol:#efc777;--licht:#efc777}
