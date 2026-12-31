@@ -8,7 +8,7 @@ globalThis.Notenbalk = (() => {
 
   const TOP = 21, ONDER = 120;                     // ruimte voor G6 boven en F#3 onder
   const BOVEN = TOP - 9 - 26 - 7, HOOG = ONDER + 24 - BOVEN;
-  const rij = v => TOP - 9 - (v - 1) * 13;         // ventiel 1 onderaan, 3 bovenaan
+  const rij = v => TOP - 9 - (3 - v) * 13;         // ventiel 1 bovenaan, 3 onderaan
   const lijnen = (van, tot) => [0, 1, 2, 3, 4].map(i =>
     `<path d="M${van} ${58 + 8 * i}H${tot}" stroke="${INKT}" stroke-width=".9"/>`).join('');
   const svg = (breed, schaal, inhoud, extra) =>
