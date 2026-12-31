@@ -2,9 +2,8 @@
 // Een toonsoort is {modus: 'majeur'|'mineur', kwint}, waarbij kwint het aantal
 // voortekens is: positief = kruisen, negatief = mollen (-7 t/m 7).
 globalThis.Muziek = (() => {
-  const LETTERS = 'FCGDAEB';                       // volgorde van kwinten
+  const LETTERS = 'FCGDAEB';                       // volgorde van kwinten, en dus van de kruisen; mollen andersom
   const LADDER = 'CDEFGAB', HALF = [0, 2, 4, 5, 7, 9, 11];
-  const KRUISEN = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
   const mod = (a, b) => ((a % b) + b) % b;
 
   // Plaats op de kwintenlijn (C = 0) naar letter en verhoging (+1 = kruis, -1 = mol)
@@ -22,7 +21,6 @@ globalThis.Muziek = (() => {
   };
   // De Bes-trompet noteert een grote secunde hoger dan het klinkt: twee kwinten verder
   const naarTrompet = k => ({ ...k, kwint: gangbaar(k.kwint + 2) });
-  const naarKlinkend = k => ({ ...k, kwint: gangbaar(k.kwint - 2) });
 
   // Toonsoort bij een toonhoogteklasse (0 = C, 1 = C#/Db, ... 11 = B)
   const vanToonklasse = (klasse, modus) =>
@@ -37,14 +35,17 @@ globalThis.Muziek = (() => {
 
   const voortekens = k => {
     const n = Math.abs(k.kwint);
-    return k.kwint >= 0 ? KRUISEN.slice(0, n).map(l => l + '#')
-                        : [...KRUISEN].reverse().slice(0, n).map(l => l + 'b');
+    return k.kwint >= 0 ? [...LETTERS].slice(0, n).map(l => l + '#')
+                        : [...LETTERS].reverse().slice(0, n).map(l => l + 'b');
   };
 
   // Alle noten van de toonsoort van de laagste gewone noot (F#3) tot en met de G boven hoge C (G6), zoals genoteerd
   const LAAG = 54, HOOG = 91;
   // Bij harmonisch mineur is de zevende toon verhoogd, bij melodisch mineur (omhoog) de zesde en zevende
   const verhoogd = (k, soort, trap) => k.modus === 'mineur' && ((soort === 'harmonisch' && trap === 6) || (soort === 'melodisch' && trap >= 5));
+  // Trappen van de pentatonische ladder naast de grondtoon, geteld vanaf 0
+  const PENTA = { majeur: [1, 2, 4, 5], mineur: [2, 3, 4, 6] };
+  const rol = (k, trap, hoger) => hoger ? 'verhoogd' : trap === 0 ? 'grondtoon' : PENTA[k.modus].includes(trap) ? 'penta' : '';
   const noten = (k, soort = 'zuiver') => {
     const i0 = LADDER.indexOf(grondtoon(k).letter);
     const tekens = Object.fromEntries(voortekens(k).map(v => [v[0], v[1] === '#' ? 1 : -1]));
@@ -55,12 +56,11 @@ globalThis.Muziek = (() => {
       const los = hoger ? ['herstel', 'kruis', 'dubbelkruis'][teken] : '';   // teken voor de noot zelf
       const midi = 12 * (octaaf + 1) + HALF[stap % 7] + teken;
       if (midi < LAAG || midi > HOOG) continue;
-      lijst.push({ naam: naam({ letter, teken }), teken, los, stap, octaaf, midi, greep: greep(midi),
-        rol: hoger ? 'verhoogd' : !trap ? 'grondtoon' : (k.modus === 'mineur' ? [2, 3, 4, 6] : [1, 2, 4, 5]).includes(trap) ? 'penta' : '' });
+      lijst.push({ naam: naam({ letter, teken }), teken, los, stap, octaaf, midi, greep: greep(midi), rol: rol(k, trap, hoger) });
     }
     return lijst;
   };
 
-  return { mod, naam, grondtoon, toonsoortNaam, gangbaar, andereSpelling, naarTrompet, naarKlinkend,
+  return { mod, naam, grondtoon, toonsoortNaam, gangbaar, andereSpelling, naarTrompet,
     vanToonklasse, toonklasse, greep, voortekens, noten };
 })();

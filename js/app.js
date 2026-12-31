@@ -22,7 +22,10 @@ globalThis.TrompetApp = (() => {
   const naamKort = k => M.naam(M.grondtoon(k)) + (k.modus === 'mineur' ? 'm' : '');
   const kort = k => (Math.abs(k.kwint) === 6 ? [k, M.andereSpelling(k)] : [k]).map(naamKort);
 
-  const knop = Draaiknop($('knop'), [$('loep-klinkt'), $('loep-bes')], (stand, modus) => {
+  // De knop draait onder twee vaste markeringen: klinkend bovenaan, Bes-trompet twee kwinten verder
+  const ring = modus => Array.from({ length: 12 }, (_, i) => kort({ modus, kwint: M.gangbaar(i) }));
+  const namen = { majeur: ring('majeur'), mineur: ring('mineur') };
+  const knop = Draaiknop($('knop'), [$('loep-klinkt'), $('loep-bes')], namen, (stand, modus) => {
     const kwint = M.gangbaar(stand);
     if (kwint !== staat.kwint || modus !== staat.modus) tikje();
     Object.assign(staat, { modus, kwint });
@@ -38,9 +41,7 @@ globalThis.TrompetApp = (() => {
 
   function toon(direct) {
     const k = klinkend(), t = trompet();
-    // De knop draait onder twee vaste markeringen: klinkend bovenaan, Bes-trompet twee kwinten verder
-    const ring = modus => Array.from({ length: 12 }, (_, i) => kort({ modus, kwint: M.gangbaar(i) }));
-    knop.toon({ majeur: ring('majeur'), mineur: ring('mineur') }, M.mod(k.kwint, 12), k.modus, direct);
+    knop.toon(M.mod(k.kwint, 12), k.modus, direct);
 
     // In het midden gelden de namen van de cirkel; 'Schrijf als' geldt alleen voor de bladmuziek
     for (const [id, x] of [['klinkend', k], ['trompet', M.naarTrompet(k)]]) {
