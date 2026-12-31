@@ -3,12 +3,13 @@
 globalThis.TrompetApp = (() => {
   const $ = id => document.getElementById(id), M = Muziek;
   const OPSLAG = 'trompet-app';
-  const staat = { modus: 'majeur', kwint: 0, anders: {} };
+  const staat = { modus: 'majeur', kwint: 0, anders: {}, voor: false };   // voor: voortekens voor de noten
   try {
     const o = JSON.parse(localStorage.getItem(OPSLAG)) || {};
     if (['majeur', 'mineur'].includes(o.modus)) staat.modus = o.modus;
     if (Number.isInteger(o.kwint)) staat.kwint = M.gangbaar(o.kwint);
     if (o.anders && typeof o.anders === 'object') staat.anders = o.anders;
+    staat.voor = o.voor === true;
   } catch { /* zonder opslag werkt de app gewoon */ }
 
   const klinkend = () => ({ modus: staat.modus, kwint: staat.kwint });
@@ -29,7 +30,11 @@ globalThis.TrompetApp = (() => {
   });
 
   let breedte = 0, soort = 'zuiver';               // soort mineur; begint altijd zuiver
-  function tekenNoten() { breedte = $('noten').clientWidth; Notenbalk.teken($('noten'), trompet(), soort); }
+  function tekenNoten() {
+    breedte = $('noten').clientWidth;
+    Notenbalk.teken($('noten'), trompet(), soort, { voor: staat.voor });
+  }
+  const bewaar = () => { try { localStorage.setItem(OPSLAG, JSON.stringify(staat)); } catch { /* geen opslag */ } };
 
   function toon(direct) {
     const k = klinkend(), t = trompet();
@@ -53,7 +58,7 @@ globalThis.TrompetApp = (() => {
     const ander = M.andereSpelling(t);
     $('anders').hidden = !ander;
     if (ander) $('anders').textContent = 'Schrijf als ' + M.toonsoortNaam(ander);
-    try { localStorage.setItem(OPSLAG, JSON.stringify(staat)); } catch { /* geen opslag */ }
+    bewaar();
   }
 
   $('anders').addEventListener('click', () => {
@@ -64,6 +69,14 @@ globalThis.TrompetApp = (() => {
   $('soorten').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (b) { soort = b.dataset.soort; toon(); }
+  });
+  // Tik op de sleutel: voortekens voor de noten, of weer bij de sleutel
+  $('noten').addEventListener('click', e => {
+    if (!e.target.closest('.sleutel')) return;
+    staat.voor = !staat.voor;
+    Voortekens.verplaats($('noten'), trompet(), soort, staat.voor);
+    bewaar();
+    if (!e.detail) $('noten').querySelector('.sleutel').focus({ preventScroll: true });   // bediend met toetsen
   });
   toon(true);
   const maat = new ResizeObserver(() => { if ($('noten').clientWidth !== breedte) tekenNoten(); });

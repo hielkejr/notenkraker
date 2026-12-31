@@ -1,9 +1,12 @@
 # Notenkraker
 
-Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonladder, voortekens en grepen. Bij mineur kies je tussen zuiver, harmonisch en melodisch. De app herkent ook de toonsoort van muziek via de microfoon. Dat gebeurt helemaal op het apparaat zelf; er wordt niets opgenomen of verstuurd.
+Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonladder, voortekens en grepen. Bij mineur kies je tussen zuiver, harmonisch en melodisch. De grondtoon, de andere pentatonische noten en de verhoogde noten hebben elk een eigen kleur. Tik op de sleutel om de voortekens voor de noten zelf te zetten, en nog een keer om ze terug te zetten.
 
-<img src="afbeeldingen/notenkraker.png" width="320" alt="Notenkraker met de kwintencirkel op C en daaronder de toonladder van D majeur voor Bes-trompet, met grepen">
-<img src="afbeeldingen/notenkraker-mineur.png" width="320" alt="Notenkraker met de kwintencirkel op Am en daaronder de harmonische toonladder van B mineur voor Bes-trompet, met grepen">
+De app herkent ook de toonsoort van muziek via de microfoon. Dat gebeurt helemaal op het apparaat zelf; er wordt niets opgenomen of verstuurd.
+
+<img src="afbeeldingen/notenkraker.png" width="260" alt="Notenkraker met de kwintencirkel op C en daaronder de toonladder van D majeur voor Bes-trompet, met grepen">
+<img src="afbeeldingen/notenkraker-voortekens.png" width="260" alt="Dezelfde toonladder van D majeur, met de kruisen voor de noten in plaats van bij de sleutel">
+<img src="afbeeldingen/notenkraker-mineur.png" width="260" alt="Notenkraker met de kwintencirkel op Am en daaronder de harmonische toonladder van B mineur voor Bes-trompet, met grepen">
 
 De app is te installeren vanuit de browser en werkt daarna ook zonder internet.
 
@@ -17,6 +20,7 @@ Statische webapp zonder bouwstap; `index.html` is het beginpunt.
 
 - `js/muziek.js`: theorie (spelling, transpositie, grepen).
 - `js/notenbalk.js`: tekent de noten. `js/symbolen.js`: muzieksymbolen als paden.
+- `js/voortekens.js`: laat de voortekens bewegen tussen de sleutel en de noten.
 - `js/draaiknop.js`: de kwintencirkel. `js/app.js`: verbindt alles.
 - `js/luisteren.js`: microfoonknop. `js/toonsoort.js` en `js/toonsoort-model.js`: de toonsoortherkenning.
 - `js/trillen.js`: voelbaar tikje bij elke stap van de kwintencirkel.
