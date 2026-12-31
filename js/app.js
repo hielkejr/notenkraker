@@ -3,14 +3,13 @@
 globalThis.TrompetApp = (() => {
   const $ = id => document.getElementById(id), M = Muziek;
   const OPSLAG = 'trompet-app';
-  const staat = { modus: 'majeur', kwint: 0, anders: {}, voor: false, uit: [] };   // voor: voortekens voor de noten; uit: rollen zonder cirkel achter de noot
+  const staat = { modus: 'majeur', kwint: 0, anders: {}, voor: false };   // voor: voortekens voor de noten
   try {
     const o = JSON.parse(localStorage.getItem(OPSLAG)) || {};
     if (['majeur', 'mineur'].includes(o.modus)) staat.modus = o.modus;
     if (Number.isInteger(o.kwint)) staat.kwint = M.gangbaar(o.kwint);
     if (o.anders && typeof o.anders === 'object') staat.anders = o.anders;
     staat.voor = o.voor === true;
-    if (Array.isArray(o.uit)) staat.uit = o.uit;
   } catch { /* zonder opslag werkt de app gewoon */ }
 
   const klinkend = () => ({ modus: staat.modus, kwint: staat.kwint });
@@ -31,10 +30,9 @@ globalThis.TrompetApp = (() => {
   });
 
   let breedte = 0, soort = 'zuiver';               // soort mineur; begint altijd zuiver
-  function tekenNoten(behoud) {
+  function tekenNoten() {
     breedte = $('noten').clientWidth;
-    Notenbalk.teken($('noten'), trompet(), soort, { voor: staat.voor, uit: staat.uit, behoud: behoud === true });
-    for (const b of $('markeringen').children) b.setAttribute('aria-pressed', !staat.uit.includes(b.dataset.rol));
+    Notenbalk.teken($('noten'), trompet(), soort, { voor: staat.voor });
   }
   const bewaar = () => { try { localStorage.setItem(OPSLAG, JSON.stringify(staat)); } catch { /* geen opslag */ } };
 
@@ -76,17 +74,9 @@ globalThis.TrompetApp = (() => {
   $('noten').addEventListener('click', e => {
     if (!e.target.closest('.sleutel')) return;
     staat.voor = !staat.voor;
-    Notenbalk.wissel($('noten'), trompet(), soort, { voor: staat.voor, uit: staat.uit });
+    Notenbalk.wissel($('noten'), trompet(), soort, { voor: staat.voor });
     bewaar();
     if (!e.detail) $('noten').querySelector('.sleutel').focus({ preventScroll: true });   // bediend met toetsen
-  });
-  // Tik in de legenda: cirkel achter de noten aan of uit; de namen blijven gekleurd
-  $('markeringen').addEventListener('click', e => {
-    const rol = e.target.closest('button')?.dataset.rol;
-    if (!rol) return;
-    staat.uit = staat.uit.includes(rol) ? staat.uit.filter(r => r !== rol) : [...staat.uit, rol];
-    tekenNoten(true);
-    bewaar();
   });
   toon(true);
   const maat = new ResizeObserver(() => { if ($('noten').clientWidth !== breedte) tekenNoten(); });

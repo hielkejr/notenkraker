@@ -43,12 +43,11 @@ p{margin:4px 0 0}#voortekens{font-size:15px;color:var(--creme)}
 .blad text{font-family:inherit;text-anchor:middle}.naam{font-size:13px}.naam.lang{font-size:11px}.nr{font-size:10px;fill:#6b4a2c}
 .legenda{display:flex;flex-wrap:wrap;gap:6px 13px;justify-content:center;align-items:center;font-size:14px;min-height:46px}
 .legenda i{display:inline-block;width:20px;height:13px;border-radius:7px;margin-right:5px;vertical-align:-1px;background:var(--vol);border:1px solid #f0c9a0}
-#markeringen{display:flex;flex-wrap:wrap;justify-content:center}#markeringen button{height:40px;padding:0 6px;border:0;background:none}
 .vlucht{position:absolute!important;z-index:2;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .sleutel{position:absolute;z-index:1;left:0;padding:0;border:0;border-radius:6px;background:none}.sleutel:focus-visible{outline:2px solid var(--rood)}
-/* Kleur per rol: cirkel achter de noot, en naam en legenda in de volle kleur */
-.grondtoon{--vol:#8a2432;--licht:#dd8d8b}.penta{--vol:#7d5a38;--licht:#cfae84}.verhoogd{--vol:#efc777;--licht:#efc777}
-.cirkel{fill:var(--licht)}.pil{fill:var(--vol)}.pil.verhoogd{stroke:#a85f0c;stroke-width:1.3}
+/* Kleur per rol: naam onder de noot en legenda */
+.grondtoon{--vol:#8a2432}.penta{--vol:#7d5a38}.verhoogd{--vol:#efc777}
+.pil{fill:var(--vol)}.pil.verhoogd{stroke:#a85f0c;stroke-width:1.3}
 .naam{fill:#2f1a0b}.naam:is(.grondtoon,.penta){fill:#fff}
 /* Zuiver, harmonisch of melodisch: alleen bij mineur */
 .soorten{display:inline-flex;margin-top:10px;border:1px solid var(--goud);border-radius:20px;overflow:hidden;background:rgba(12,5,1,.4)}
@@ -86,12 +85,12 @@ p{margin:4px 0 0}#voortekens{font-size:15px;color:var(--creme)}
   .uitslag:not([hidden]){padding:6px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:center}
   .keuzes{margin:0}#golf{margin:0;width:200px}
   .uitslag[hidden]+.muziek{display:block}.uitslag[hidden]+.muziek .kop{padding-top:19px}   /* kop even hoog als de legenda */
-  #markeringen button{height:36px}.soorten{margin:3px 0 4px}.soorten button{height:34px}.muziek:has(.soorten:not([hidden])) .kop{padding-top:0!important}
+  .soorten{margin:3px 0 4px}.soorten button{height:34px}.muziek:has(.soorten:not([hidden])) .kop{padding-top:0!important}
   /* Met uitslag erbij is er geen plek voor de legenda; 'Schrijf als' verdwijnt alleen tijdens het luisteren */
-  .uitslag:not([hidden])+.muziek .legenda{min-height:0}.uitslag:not([hidden])+.muziek #markeringen{display:none}
+  .uitslag:not([hidden])+.muziek .legenda{min-height:0}.uitslag:not([hidden])+.muziek .legenda span{display:none}
   .uitslag:has(#golf:not([hidden]))+.muziek .legenda{display:none}.uitslag:has(#golf:not([hidden]))+.muziek .blad{margin-bottom:6px}
 }
-@media(max-height:369px) and (orientation:landscape){.noten{--schaal:.92}.legenda{min-height:0}#markeringen button{height:30px}.uitslag[hidden]+.muziek .kop{padding-top:0}}
+@media(max-height:369px) and (orientation:landscape){.noten{--schaal:.92}.legenda{min-height:0}.uitslag[hidden]+.muziek .kop{padding-top:0}}
 @media(min-width:700px) and (orientation:portrait){main{max-width:720px;gap:20px;padding-top:28px}.draaiknop{width:430px}}
 /* Telefoon: compacter, zodat knop en notenbalk samen in beeld zijn */
 @media(max-width:659px) and (orientation:portrait){

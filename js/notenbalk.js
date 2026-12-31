@@ -1,6 +1,6 @@
 // Tekent de noten met grepen op één rij. Sleutel en voortekens staan vast, de noten schuiven eronder.
 globalThis.Notenbalk = (() => {
-  const INKT = '#2f1a0b', DX = 30, RAND = 12, STRAAL = 10.5;    // DX: ruimte per noot, RAND: vóór de eerste en na de laatste
+  const INKT = '#2f1a0b', DX = 30, RAND = 12;    // DX: ruimte per noot, RAND: vóór de eerste en na de laatste
   const y = stap => 90 - 4 * (stap - 30);          // stap 30 = E4, onderste lijn
   const KRUIS = [38, 35, 39, 36, 33, 37, 34], MOL = [34, 37, 33, 36, 32, 35, 31];
   const symbool = (n, x, yy, kleur = INKT, extra = '') =>
@@ -16,17 +16,9 @@ globalThis.Notenbalk = (() => {
 
   const TEKENS = { '-1': 'mol', 1: 'kruis', 2: 'dubbelkruis' };
 
-  function noot(t, x, los, cirkel) {
+  function noot(t, x, los) {
     let s = '';
     const yy = y(t.stap);
-    // Gekleurde cirkel achter de noot, met de balklijnen er weer overheen; kleuren per rol staan in stijl.css
-    if (cirkel) {
-      s += `<circle class="cirkel ${t.rol}" cx="${x}" cy="${yy}" r="${STRAAL}"/>`;
-      for (let l = 58; l <= 90; l += 8) {
-        const b = Math.sqrt(Math.max(0, STRAAL ** 2 - (l - yy) ** 2));
-        if (b) s += `<path d="M${x - b} ${l}h${2 * b}" stroke="${INKT}" stroke-width=".9"/>`;
-      }
-    }
     for (let v = 1; v <= 3; v++) s += `<circle cx="${x}" cy="${rij(v)}" r="5" fill="${t.greep.includes(v) ? INKT : 'url(#parel)'}" stroke="${INKT}" stroke-width="1"/>`;
     const hulplijn = l => s += `<path d="M${x - 9.5} ${l}h19" stroke="${INKT}" stroke-width="1"/>`;
     for (let l = 98; l <= yy; l += 8) hulplijn(l);
@@ -39,9 +31,9 @@ globalThis.Notenbalk = (() => {
 
   // Tekent in el en zet de toonladder van grondtoon tot grondtoon in het midden,
   // of zo dicht erbij als kan zonder een leeg stuk naast de eerste of laatste noot
-  // voor: voortekens voor de noten in plaats van bij de sleutel. uit: rollen zonder cirkel achter de noot.
+  // voor: voortekens voor de noten in plaats van bij de sleutel.
   // behoud: laat dezelfde noten in beeld staan
-  function teken(el, k, soort, { voor = false, uit = [], behoud = false } = {}) {
+  function teken(el, k, soort, { voor = false, behoud = false } = {}) {
     const oud = behoud && el.querySelector('.schuif'), m = el.maat;
     const plek = oud && m && ((oud.scrollLeft + oud.clientWidth / 2) / m.schaal - m.links) / m.dx;   // noot in het midden
     const noten = Muziek.noten(k, soort), n = Math.abs(k.kwint), breedte = el.clientWidth;
@@ -62,7 +54,7 @@ globalThis.Notenbalk = (() => {
       svg(vast, schaal, kop, 'aria-hidden="true"') +
       `<div class="schuif" tabindex="0" role="region" aria-label="Noten, schuif opzij voor lager en hoger">${
         svg(breed, schaal, `<defs><radialGradient id="parel" cx=".35" cy=".28"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3eae0"/><stop offset="1" stop-color="#cdbfb0"/></radialGradient></defs>` +
-          noten.map((t, i) => noot(t, links + (i + .5) * dx, los(t), t.rol && !uit.includes(t.rol))).join(''),
+          noten.map((t, i) => noot(t, links + (i + .5) * dx, los(t))).join(''),
           `role="img" aria-label="${Muziek.toonsoortNaam(k)}${k.modus === 'mineur' ? ' ' + soort : ''}: ${tekst}"`)}</div>` +
       // De sleutel met de voortekens is een knop, als er iets te verplaatsen valt
       (n ? `<button type="button" class="sleutel" aria-label="Voortekens voor de noten" aria-pressed="${voor}" style="top:${(44 - BOVEN) * schaal}px;width:${vast * schaal}px;height:${70 * schaal}px"></button>` : '');
@@ -82,7 +74,7 @@ globalThis.Notenbalk = (() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const nieuw = stand(), { voor } = opties, vast = (voor ? oud : nieuw).vast, bij = voor ? nieuw : oud;
     const los = bij.los.filter(({ r }) => r.left > bij.vak.left + 4 && r.right < bij.vak.right - 4);
-    const duur = 520, easing = 'cubic-bezier(.45,.05,.25,1)', klaar = [];
+    const duur = 380, easing = 'cubic-bezier(.45,.05,.25,1)', klaar = [];
 
     // De noten schuiven mee, want de ruimte naast de sleutel verandert
     const midden = nieuw.namen.reduce((a, b, i) => Math.abs(b.r.left - nieuw.vak.left - nieuw.vak.width / 2) < Math.abs(nieuw.namen[a].r.left - nieuw.vak.left - nieuw.vak.width / 2) ? i : a, 0);
@@ -104,7 +96,7 @@ globalThis.Notenbalk = (() => {
       klaar.push(g.animate([{ transform: op(van), ...frames[0] }, { transform: op(naar), ...frames[1] }], { duration: duur, easing, delay, fill: 'both' }).finished);
     };
     vast.forEach((v, i) => {
-      const doelen = los.filter(l => l.letter === v.letter), delay = i * 25;
+      const doelen = los.filter(l => l.letter === v.letter), delay = i * 18;
       for (const l of doelen) voor ? vlieg(v, v.r, l.r, delay) : vlieg(v, l.r, v.r, delay);
       // Geen noot in beeld om heen te gaan: ter plekke vervagen
       if (!doelen.length) vlieg(v, v.r, v.r, delay, voor ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }]);
