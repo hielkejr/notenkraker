@@ -43,7 +43,8 @@ p{margin:4px 0 0}#voortekens{font-size:15px;color:var(--creme)}
 .blad text{font-family:inherit;text-anchor:middle}.naam{font-size:13px}.naam.lang{font-size:11px}.nr{font-size:10px;fill:#6b4a2c}
 .legenda{display:flex;flex-wrap:wrap;gap:6px 13px;justify-content:center;align-items:center;font-size:14px;min-height:46px}
 .legenda i{display:inline-block;width:20px;height:13px;border-radius:7px;margin-right:5px;vertical-align:-1px;background:var(--vol);border:1px solid #f0c9a0}
-.vlucht{position:absolute!important;z-index:2;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+/* Voortekens onderweg, en de knop over de sleutel (js/voortekens.js) */
+.noten .vlucht{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .sleutel{position:absolute;z-index:1;left:0;padding:0;border:0;border-radius:6px;background:none}.sleutel:focus-visible{outline:2px solid var(--rood)}
 /* Kleur per rol: naam onder de noot en legenda */
 .grondtoon{--vol:#8a2432}.penta{--vol:#7d5a38}.verhoogd{--vol:#efc777}

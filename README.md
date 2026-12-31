@@ -17,6 +17,7 @@ Statische webapp zonder bouwstap; `index.html` is het beginpunt.
 
 - `js/muziek.js`: theorie (spelling, transpositie, grepen).
 - `js/notenbalk.js`: tekent de noten. `js/symbolen.js`: muzieksymbolen als paden.
+- `js/voortekens.js`: laat de voortekens bewegen tussen de sleutel en de noten.
 - `js/draaiknop.js`: de kwintencirkel. `js/app.js`: verbindt alles.
 - `js/luisteren.js`: microfoonknop. `js/toonsoort.js` en `js/toonsoort-model.js`: de toonsoortherkenning.
 - `js/trillen.js`: voelbaar tikje bij elke stap van de kwintencirkel.

@@ -1,10 +1,10 @@
 // Tekent de noten met grepen op één rij. Sleutel en voortekens staan vast, de noten schuiven eronder.
 globalThis.Notenbalk = (() => {
-  const INKT = '#2f1a0b', DX = 30, RAND = 12;    // DX: ruimte per noot, RAND: vóór de eerste en na de laatste
+  const INKT = '#2f1a0b', DX = 30, RAND = 12;       // DX: ruimte per noot, RAND: vóór de eerste en na de laatste
   const y = stap => 90 - 4 * (stap - 30);          // stap 30 = E4, onderste lijn
   const KRUIS = [38, 35, 39, 36, 33, 37, 34], MOL = [34, 37, 33, 36, 32, 35, 31];
-  const symbool = (n, x, yy, kleur = INKT, extra = '') =>
-    `<path ${extra} d="${Symbolen[n]}" fill="${kleur}" transform="translate(${x} ${yy}) scale(.032 -.032)"/>`;
+  const symbool = (n, x, yy, extra = '') =>
+    `<path ${extra} d="${Symbolen[n]}" fill="${INKT}" transform="translate(${x} ${yy}) scale(.032 -.032)"/>`;
 
   const TOP = 21, ONDER = 120;                     // ruimte voor G6 boven en F#3 onder
   const BOVEN = TOP - 9 - 26 - 7, HOOG = ONDER + 24 - BOVEN;
@@ -14,8 +14,11 @@ globalThis.Notenbalk = (() => {
   const svg = (breed, schaal, inhoud, extra) =>
     `<svg viewBox="0 ${BOVEN} ${breed} ${HOOG}" width="${breed * schaal}" height="${HOOG * schaal}" ${extra}>${inhoud}</svg>`;
 
+  // Voortekens krijgen een klasse en letter mee, zodat voortekens.js ze kan laten bewegen
   const TEKENS = { '-1': 'mol', 1: 'kruis', 2: 'dubbelkruis' };
+  const merk = (klasse, letter) => `class="${klasse}" data-letter="${letter}"`;
 
+  // Eén noot met greep en naam; los is het voorteken voor de noot zelf, als dat er is
   function noot(t, x, los) {
     let s = '';
     const yy = y(t.stap);
@@ -24,31 +27,36 @@ globalThis.Notenbalk = (() => {
     for (let l = 98; l <= yy; l += 8) hulplijn(l);
     for (let l = 50; l >= yy; l -= 8) hulplijn(l);
     s += symbool('noot', x - 6.75, yy);
-    if (los) s += symbool(los, x - (los === 'mol' ? 15 : 16.5), yy, INKT, t.rol === 'verhoogd' ? '' : `class="los" data-letter="${t.naam[0]}"`);
+    if (los) s += symbool(los, x - (los === 'mol' ? 15 : 16.5), yy, t.rol === 'verhoogd' ? '' : merk('los', t.naam[0]));
     if (t.rol) s += `<rect x="${x - 12}" y="${ONDER + 4}" width="24" height="18" rx="9" class="pil ${t.rol}"/>`;
     return s + `<text x="${x}" y="${ONDER + 17.5}" class="naam ${t.rol}${t.naam.length > 2 ? ' lang' : ''}">${t.naam}</text>`;
   }
 
+  // Welke noot er in het midden staat, als plek in de rij (mag tussen twee noten in liggen)
+  function middelste(el) {
+    const vak = el.querySelector('.schuif'), { schaal, links, dx } = el.maat;
+    return ((vak.scrollLeft + vak.clientWidth / 2) / schaal - links) / dx;
+  }
+
   // Tekent in el en zet de toonladder van grondtoon tot grondtoon in het midden,
   // of zo dicht erbij als kan zonder een leeg stuk naast de eerste of laatste noot
-  // voor: voortekens voor de noten in plaats van bij de sleutel.
+  // voor: voortekens voor de noten in plaats van bij de sleutel
   // behoud: laat dezelfde noten in beeld staan
   function teken(el, k, soort, { voor = false, behoud = false } = {}) {
-    const oud = behoud && el.querySelector('.schuif'), m = el.maat;
-    const plek = oud && m && ((oud.scrollLeft + oud.clientWidth / 2) / m.schaal - m.links) / m.dx;   // noot in het midden
+    const plek = behoud ? middelste(el) : null;
     const noten = Muziek.noten(k, soort), n = Math.abs(k.kwint), breedte = el.clientWidth;
     // Zo groot dat er ook met 7 voortekens een octaaf in beeld is
     const schaal = Math.min(parseFloat(getComputedStyle(el).getPropertyValue('--schaal')) || 1.5, breedte / (94 + 8 * DX));
     const vast = 38 + (voor ? 0 : n * 8);
     let kop = symbool('sleutel', 5, 82);
     if (!voor) (k.kwint > 0 ? KRUIS : MOL).slice(0, n).forEach((stap, i) =>
-      kop += symbool(k.kwint > 0 ? 'kruis' : 'mol', 29 + i * 8, y(stap), INKT, `class="vast" data-letter="${'CDEFGAB'[stap % 7]}"`));
+      kop += symbool(k.kwint > 0 ? 'kruis' : 'mol', 29 + i * 8, y(stap), merk('vast', 'CDEFGAB'[stap % 7])));
     [1, 2, 3].forEach(v => kop += `<text x="15" y="${rij(v) + 4}" class="nr">${v}</text>`);
 
     const zicht = breedte / schaal - vast, eerste = noten.findIndex(t => t.rol === 'grondtoon' && t.midi >= 57);  // middenregister
     const los = t => voor ? TEKENS[t.teken] : t.los, links = los(noten[0]) ? 20 : RAND;   // plek voor het voorteken van de eerste noot
     const dx = Math.max(DX, (zicht - links - RAND) / noten.length);   // op brede schermen vullen de noten de balk
-    const midden = links + (typeof plek === 'number' ? plek : eerste + 3.5 + .5) * dx, breed = links + RAND + noten.length * dx;
+    const midden = links + (plek ?? eerste + 3.5 + .5) * dx, breed = links + RAND + noten.length * dx;
     const tekst = noten.map(t => `${t.naam} ${t.greep ? 'ventiel ' + [...t.greep].join(' ') : 'los'}`).join(', ');
     el.innerHTML = svg(breedte / schaal, schaal, lijnen(2, breedte / schaal - 2), 'class="lijnen" aria-hidden="true"') +
       svg(vast, schaal, kop, 'aria-hidden="true"') +
@@ -60,53 +68,6 @@ globalThis.Notenbalk = (() => {
       (n ? `<button type="button" class="sleutel" aria-label="Voortekens voor de noten" aria-pressed="${voor}" style="top:${(44 - BOVEN) * schaal}px;width:${vast * schaal}px;height:${70 * schaal}px"></button>` : '');
     el.maat = { schaal, links, dx };
     el.querySelector('.schuif').scrollLeft = (midden - zicht / 2) * schaal;   // stopt vanzelf bij de eerste en laatste noot
-  }
-
-  // Verplaatst de voortekens tussen de sleutel en de noten, met een animatie: elk voorteken bij de sleutel
-  // splitst zich naar zijn noten in beeld, en komt daar op de terugweg weer uit samen
-  function wissel(el, k, soort, opties) {
-    const meet = q => [...el.querySelectorAll(q)].map(e => ({ e, letter: e.dataset.letter, r: e.getBoundingClientRect() }));
-    const vak = () => el.querySelector('.schuif').getBoundingClientRect();
-    const stand = () => ({ vast: meet('.vast'), los: meet('.los'), namen: meet('.naam'), vak: vak() });
-    el.querySelector('.vlucht')?.remove();
-    const oud = stand();
-    teken(el, k, soort, { ...opties, behoud: true });
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const nieuw = stand(), { voor } = opties, vast = (voor ? oud : nieuw).vast, bij = voor ? nieuw : oud;
-    const los = bij.los.filter(({ r }) => r.left > bij.vak.left + 4 && r.right < bij.vak.right - 4);
-    const duur = 380, easing = 'cubic-bezier(.45,.05,.25,1)', klaar = [];
-
-    // De noten schuiven mee, want de ruimte naast de sleutel verandert
-    const midden = nieuw.namen.reduce((a, b, i) => Math.abs(b.r.left - nieuw.vak.left - nieuw.vak.width / 2) < Math.abs(nieuw.namen[a].r.left - nieuw.vak.left - nieuw.vak.width / 2) ? i : a, 0);
-    const dx = oud.namen[midden].r.left - nieuw.namen[midden].r.left;
-    el.querySelector('.schuif svg').animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: duur, easing });
-
-    const laag = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    laag.setAttribute('class', 'vlucht');
-    laag.setAttribute('aria-hidden', 'true');
-    el.append(laag);
-    const vlieg = (bron, van, naar, delay, frames = [{}, {}]) => {
-      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), p = bron.e.cloneNode(), { schaal } = el.maat;
-      p.removeAttribute('class');
-      p.removeAttribute('style');
-      p.setAttribute('transform', `scale(${.032 * schaal} ${-.032 * schaal})`);
-      g.append(p);
-      laag.append(g);
-      const nul = p.getBoundingClientRect(), op = r => `translate(${r.left - nul.left}px,${r.top - nul.top}px)`;
-      klaar.push(g.animate([{ transform: op(van), ...frames[0] }, { transform: op(naar), ...frames[1] }], { duration: duur, easing, delay, fill: 'both' }).finished);
-    };
-    vast.forEach((v, i) => {
-      const doelen = los.filter(l => l.letter === v.letter), delay = i * 18;
-      for (const l of doelen) voor ? vlieg(v, v.r, l.r, delay) : vlieg(v, l.r, v.r, delay);
-      // Geen noot in beeld om heen te gaan: ter plekke vervagen
-      if (!doelen.length) vlieg(v, v.r, v.r, delay, voor ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }]);
-    });
-    const verborgen = (voor ? los : vast).map(x => x.e);
-    for (const e of verborgen) e.style.visibility = 'hidden';
-    Promise.allSettled(klaar).then(() => {
-      for (const e of verborgen) e.style.visibility = '';
-      laag.remove();
-    });
   }
 
   // Schuiven met vinger of muis, zelf afgehandeld: in Firefox op Android deed het ingebouwde
@@ -148,5 +109,5 @@ globalThis.Notenbalk = (() => {
     });
     el.addEventListener('pointercancel', () => { sleep = null; });
   }
-  return { teken, wissel, maakSchuifbaar };
+  return { teken, maakSchuifbaar };
 })();
