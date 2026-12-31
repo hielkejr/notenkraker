@@ -66,7 +66,11 @@
 
   function bijUpdate(r) {
     const t = r.toonsoort;
-    if (!r.klaar) return zeg(r.status === 'stil' ? 'Geen geluid' : t ? 'Mogelijk ' + opties([t, ...(r.status === 'onzeker' ? r.alternatieven : [])]) : 'Luistert…');
+    if (!r.klaar) {
+      if (r.status === 'stil') return zeg('Geen geluid');
+      if (!t) return zeg('Luistert…');
+      return zeg('Mogelijk ' + opties(r.status === 'onzeker' ? [t, ...r.alternatieven] : [t]));
+    }
     toonStand(false);
     if (r.status === 'gevonden') {
       const nu = A.klinkend();
