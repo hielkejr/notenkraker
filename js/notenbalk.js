@@ -65,11 +65,12 @@ globalThis.Notenbalk = (() => {
 
   // Tekent in el en zet de toonladder van grondtoon tot grondtoon in het midden,
   // of zo dicht erbij als kan zonder een leeg stuk naast de eerste of laatste noot
+  // blad: {k, soort, klinkend}, zie Muziek.noten
   // voor: voortekens voor de noten in plaats van bij de sleutel
   // behoud: laat dezelfde noten in beeld staan
-  function teken(el, k, soort, { voor = false, behoud = false } = {}) {
-    const noten = Muziek.noten(k, soort), los = t => voor ? TEKENS[t.teken] : t.los;
-    const eerste = noten.findIndex(t => t.rol === 'grondtoon' && t.midi >= 57);   // middenregister
+  function teken(el, { k, soort, klinkend }, { voor = false, behoud = false } = {}) {
+    const noten = Muziek.noten(k, soort, klinkend), los = t => voor ? TEKENS[t.teken] : t.los;
+    const eerste = noten.findIndex(t => t.rol === 'grondtoon' && t.midi >= (klinkend ? 55 : 57));   // middenregister
     const plek = behoud ? middelste(el) : eerste + 4;
     const { schaal, totaal, vast, zicht, links, dx } = el.maat = meet(el, k, noten.length, voor, los(noten[0]));
 

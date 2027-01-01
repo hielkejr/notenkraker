@@ -40,23 +40,25 @@ globalThis.Muziek = (() => {
   };
 
   // Alle noten van de toonsoort van de laagste gewone noot (F#3) tot en met de G boven hoge C (G6), zoals genoteerd
+  // voor Bes-trompet. Met klinkend: dezelfde noten zoals ze klinken, een hele toon lager, met de greep van de Bes-trompet
   const LAAG = 54, HOOG = 91;
   // Bij harmonisch mineur is de zevende toon verhoogd, bij melodisch mineur (omhoog) de zesde en zevende
   const verhoogd = (k, soort, trap) => k.modus === 'mineur' && ((soort === 'harmonisch' && trap === 6) || (soort === 'melodisch' && trap >= 5));
   // Trappen van de pentatonische ladder naast de grondtoon, geteld vanaf 0
   const PENTA = { majeur: [1, 2, 4, 5], mineur: [2, 3, 4, 6] };
   const rol = (k, trap, hoger) => hoger ? 'verhoogd' : trap === 0 ? 'grondtoon' : PENTA[k.modus].includes(trap) ? 'penta' : '';
-  const noten = (k, soort = 'zuiver') => {
+  const noten = (k, soort = 'zuiver', klinkend = false) => {
+    const lager = klinkend ? 2 : 0;
     const i0 = LADDER.indexOf(grondtoon(k).letter);
     const tekens = Object.fromEntries(voortekens(k).map(v => [v[0], v[1] === '#' ? 1 : -1]));
     const lijst = [];
-    for (let stap = 24; stap <= 47; stap++) {      // F3 t/m A6, ruim genomen
+    for (let stap = 23; stap <= 47; stap++) {      // E3 t/m A6, ruim genomen
       const letter = LADDER[stap % 7], trap = mod(stap - i0, 7), hoger = verhoogd(k, soort, trap);
       const teken = (tekens[letter] || 0) + (hoger ? 1 : 0), octaaf = Math.floor(stap / 7);
       const los = hoger ? ['herstel', 'kruis', 'dubbelkruis'][teken] : '';   // teken voor de noot zelf
       const midi = 12 * (octaaf + 1) + HALF[stap % 7] + teken;
-      if (midi < LAAG || midi > HOOG) continue;
-      lijst.push({ naam: naam({ letter, teken }), teken, los, stap, octaaf, midi, greep: greep(midi), rol: rol(k, trap, hoger) });
+      if (midi < LAAG - lager || midi > HOOG - lager) continue;
+      lijst.push({ naam: naam({ letter, teken }), teken, los, stap, octaaf, midi, greep: greep(midi + lager), rol: rol(k, trap, hoger) });
     }
     return lijst;
   };

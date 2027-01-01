@@ -1,14 +1,18 @@
 // Draaiknop met twaalf standen en twee ringen: majeur buiten, de parallelle mineur binnen.
 // Draaien door te slepen, of een toonsoort aantikken. Twee vaste loepen vergroten wat eronder ligt.
+// Eén loep is gekozen: een aangetikte toonsoort komt daaronder te staan. Een loep kies je door hem
+// een seconde vast te houden en los te laten.
 // namen: {majeur, mineur}, per stand een lijst van een of twee schrijfwijzen
-globalThis.Draaiknop = (el, loepen, namen, bijKeuze) => {
+// bijKeuze(stand, ring): andere toonsoort bovenaan. bijVast(): lang genoeg vastgehouden. bijLoep(n): loep n gekozen
+globalThis.Draaiknop = (el, loepen, namen, { bijKeuze, bijVast, bijLoep }) => {
   const { mod } = Muziek;
   const RINGEN = { majeur: 39.7, mineur: 26.5 };   // afstand tot het midden in procenten
   const LOEPHOEK = [0, 60], VERGROTING = 1.35;     // klinkend bovenaan, Bes-trompet twee kwinten verder
+  const TIK = 350, VASTHOUDEN = 1000;              // ms: een tik op een loep is korter dan TIK
 
-  let stand = 0, ring = 'majeur';                  // de keuze
+  let stand = 0, ring = 'majeur', gekozen = 0;     // de keuze: wat er bovenaan staat, en welke loep geldt
   let hoek = 0, diepte = 0;                        // wat er te zien is; diepte van de loepen: 0 = majeurring, 1 = mineurring
-  let klok = 0, sleep = null, gesleept = false;
+  let klok = 0, sleep = null, geenKlik = false;    // geenKlik: er is gesleept of vastgehouden
   const eindHoek = () => -stand * 30, eindDiepte = () => +(ring === 'mineur');
 
   // Plek ten opzichte van het midden; 0 graden is bovenaan
@@ -28,7 +32,7 @@ globalThis.Draaiknop = (el, loepen, namen, bijKeuze) => {
   const knoppen = Object.keys(RINGEN).flatMap(r => namen[r].map((naam, i) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: r });
     schrijf(b, naam);
-    b.addEventListener('click', () => { if (!gesleept) kies(i, r); });
+    b.addEventListener('click', () => { if (!geenKlik) kies(i, r); });
     el.append(b);
     return { b, i, r };
   }));
@@ -43,6 +47,9 @@ globalThis.Draaiknop = (el, loepen, namen, bijKeuze) => {
       return { tekst, r, naast, i: null };
     })),
   }));
+
+  // De stand onder de gekozen loep
+  const onderLoep = () => mod(stand + LOEPHOEK[gekozen] / 30, 12);
 
   function plaats() {
     for (const { b, i, r } of knoppen) zet(b, punt(RINGEN[r], i * 30 + hoek));
@@ -59,10 +66,11 @@ globalThis.Draaiknop = (el, loepen, namen, bijKeuze) => {
   }
   function markeer() {
     for (const { b, i, r } of knoppen) {
-      const gekozen = i === stand && r === ring;
-      b.setAttribute('aria-pressed', gekozen);
-      b.tabIndex = gekozen ? 0 : -1;
+      const actief = i === onderLoep() && r === ring;
+      b.setAttribute('aria-pressed', actief);
+      b.tabIndex = actief ? 0 : -1;
     }
+    loepen.forEach((loep, n) => loep.classList.toggle('gekozen', n === gekozen));
   }
 
   // Zet de knop op de gekozen stand, met een animatie of direct
@@ -87,8 +95,9 @@ globalThis.Draaiknop = (el, loepen, namen, bijKeuze) => {
     };
     klok = requestAnimationFrame(stap);
   }
+  // Zet stand i onder de gekozen loep
   function kies(i, r) {
-    stand = mod(i, 12);
+    stand = mod(i - LOEPHOEK[gekozen] / 30, 12);
     ring = r;
     markeer();
     draai();
@@ -99,16 +108,32 @@ globalThis.Draaiknop = (el, loepen, namen, bijKeuze) => {
     const r = el.getBoundingClientRect();
     return Math.atan2(e.clientX - r.left - r.width / 2, r.top + r.height / 2 - e.clientY) * 180 / Math.PI;
   };
+  // De loepen laten aanrakingen door naar de knop eronder; hier blijkt of er een onder de vinger ligt
+  const loepOnder = e => loepen.findIndex(loep => {
+    const r = loep.getBoundingClientRect();
+    return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) <= r.width / 2;
+  });
+  function laatLos() {                             // einde van het vasthouden van een loep
+    clearTimeout(sleep.wacht);
+    loepen[sleep.loep]?.classList.remove('klaar');
+  }
   el.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button) return;
-    gesleept = false;
-    sleep = { id: e.pointerId, x: e.clientX, y: e.clientY, vorige: richting(e) };
+    geenKlik = false;
+    const s = sleep = { id: e.pointerId, x: e.clientX, y: e.clientY, vorige: richting(e), bezig: false, loep: loepOnder(e), vast: false, tijd: e.timeStamp };
+    if (s.loep >= 0) s.wacht = setTimeout(() => {
+      s.vast = geenKlik = true;
+      loepen[s.loep].classList.add('klaar');
+      bijVast();
+    }, VASTHOUDEN);
   });
+  el.addEventListener('contextmenu', e => e.preventDefault());   // anders breekt Android het vasthouden af
   el.addEventListener('pointermove', e => {
     if (!sleep || e.pointerId !== sleep.id) return;
-    if (!gesleept) {
+    if (!sleep.bezig) {
       if (Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) < 8) return;
-      gesleept = true;
+      sleep.bezig = geenKlik = true;
+      laatLos();
       cancelAnimationFrame(klok);
       diepte = eindDiepte();
       el.setPointerCapture(e.pointerId);
@@ -120,11 +145,19 @@ globalThis.Draaiknop = (el, loepen, namen, bijKeuze) => {
     const nieuw = mod(Math.round(-hoek / 30), 12);
     if (nieuw !== stand) { stand = nieuw; markeer(); bijKeuze(stand, ring); }
   });
-  const los = () => {
-    if (!sleep) return;
+  const los = e => {
+    if (!sleep || e.pointerId !== sleep.id) return;
+    const s = sleep;
+    laatLos();
     sleep = null;
-    if (gesleept) draai();
-    setTimeout(() => { gesleept = false; });       // pas na de klik die op het loslaten volgt
+    if (s.loep >= 0 && e.timeStamp - s.tijd > TIK) geenKlik = true;   // te vroeg losgelaten: niets doen
+    if (s.bezig) draai();
+    else if (s.vast && e.type === 'pointerup' && s.loep !== gekozen) {
+      gekozen = s.loep;
+      markeer();
+      bijLoep(gekozen);
+    }
+    setTimeout(() => { geenKlik = false; });       // pas na de klik die op het loslaten volgt
   };
   el.addEventListener('pointerup', los);
   el.addEventListener('pointercancel', los);
@@ -132,15 +165,16 @@ globalThis.Draaiknop = (el, loepen, namen, bijKeuze) => {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], r = { ArrowUp: 'majeur', ArrowDown: 'mineur' }[e.key];
     if (!d && !r) return;
     e.preventDefault();
-    kies(stand + (d || 0), r || ring);
-    knoppen.find(k => k.i === stand && k.r === ring).b.focus();
+    kies(onderLoep() + (d || 0), r || ring);
+    knoppen.find(k => k.i === onderLoep() && k.r === ring).b.focus();
   });
 
   return {
-    toon(nieuweStand, nieuweRing, direct) {
-      if (sleep && gesleept) return;               // de vinger bepaalt de stand
+    toon(nieuweStand, nieuweRing, nieuweLoep, direct) {
+      if (sleep?.bezig) return;                    // de vinger bepaalt de stand
       stand = nieuweStand;
       ring = nieuweRing;
+      gekozen = nieuweLoep;
       markeer();
       draai(direct);
     },
