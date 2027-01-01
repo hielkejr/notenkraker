@@ -58,7 +58,7 @@ globalThis.Muziek = (() => {
       const los = hoger ? ['herstel', 'kruis', 'dubbelkruis'][teken] : '';   // teken voor de noot zelf
       const midi = 12 * (octaaf + 1) + HALF[stap % 7] + teken;
       if (midi < LAAG - lager || midi > HOOG - lager) continue;
-      lijst.push({ naam: naam({ letter, teken }), teken, los, stap, octaaf, midi, greep: greep(midi + lager), rol: rol(k, trap, hoger) });
+      lijst.push({ naam: naam({ letter, teken }), trap: trap + 1, teken, los, stap, octaaf, midi, greep: greep(midi + lager), rol: rol(k, trap, hoger) });
     }
     return lijst;
   };

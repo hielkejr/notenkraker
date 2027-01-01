@@ -22,7 +22,7 @@ globalThis.Notenbalk = (() => {
   const TEKENS = { '-1': 'mol', 1: 'kruis', 2: 'dubbelkruis' };
   const merk = (klasse, letter) => `class="${klasse}" data-letter="${letter}"`;
 
-  // Eén noot met greep en naam; los is het voorteken voor de noot zelf, als dat er is
+  // Eén noot met greep en trap (plaats in de toonladder, 1 = grondtoon); los is het voorteken voor de noot zelf, als dat er is
   function noot(t, x, los) {
     let s = '';
     const yy = y(t.stap);
@@ -33,7 +33,7 @@ globalThis.Notenbalk = (() => {
     s += symbool('noot', x - 6.75, yy);
     if (los) s += symbool(los, x - (los === 'mol' ? 15 : 16.5), yy, t.rol === 'verhoogd' ? '' : merk('los', t.naam[0]));
     if (t.rol) s += `<rect x="${x - 12}" y="${ONDER + 4}" width="24" height="18" rx="9" class="pil ${t.rol}"/>`;
-    s += `<text x="${x}" y="${ONDER + 17.5}" class="naam ${t.rol}${t.naam.length > 2 ? ' lang' : ''}">${t.naam}</text>`;
+    s += `<text x="${x}" y="${ONDER + 17.5}" class="trap ${t.rol}">${t.trap}</text>`;
     return `<g class="noot">${s}</g>`;
   }
 

@@ -1,6 +1,6 @@
 // Bewaart de hele app op het apparaat. De twee regels hieronder worden ingevuld door maak-sw.mjs:
 // verandert er een bestand, dan verandert de versie en haalt de browser alles in één keer opnieuw op.
-const VERSIE = '2cc1e8b0063e';
+const VERSIE = '78330a33b790';
 const BESTANDEN = ["./","manifest.webmanifest","css/lettertype.css","css/stijl.css","js/app.js","js/draaiknop.js","js/installeren.js","js/luisteren.js","js/muziek.js","js/notenbalk.js","js/symbolen.js","js/toonsoort-model.js","js/toonsoort.js","js/trillen.js","js/voortekens.js","pictogrammen/pictogram-192.png","pictogrammen/pictogram-512.png","pictogrammen/vullend-192.png","pictogrammen/vullend-512.png"];
 const NAAM = 'notenkraker-', OPSLAG = NAAM + VERSIE;
 
