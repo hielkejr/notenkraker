@@ -47,6 +47,8 @@ globalThis.Muziek = (() => {
   // Trappen van de pentatonische ladder naast de grondtoon, geteld vanaf 0
   const PENTA = { majeur: [1, 2, 4, 5], mineur: [2, 3, 4, 6] };
   const rol = (k, trap, hoger) => hoger ? 'verhoogd' : trap === 0 ? 'grondtoon' : PENTA[k.modus].includes(trap) ? 'penta' : '';
+  // Plaats in de toonladder ten opzichte van majeur: in mineur b3, b6 en b7, of 6 en 7 als die verhoogd zijn
+  const getal = (k, trap, hoger) => (k.modus === 'mineur' && [2, 5, 6].includes(trap) && !hoger ? 'b' : '') + (trap + 1);
   const noten = (k, soort = 'zuiver', klinkend = false) => {
     const lager = klinkend ? 2 : 0;
     const i0 = LADDER.indexOf(grondtoon(k).letter);
@@ -58,7 +60,7 @@ globalThis.Muziek = (() => {
       const los = hoger ? ['herstel', 'kruis', 'dubbelkruis'][teken] : '';   // teken voor de noot zelf
       const midi = 12 * (octaaf + 1) + HALF[stap % 7] + teken;
       if (midi < LAAG - lager || midi > HOOG - lager) continue;
-      lijst.push({ naam: naam({ letter, teken }), trap: trap + 1, teken, los, stap, octaaf, midi, greep: greep(midi + lager), rol: rol(k, trap, hoger) });
+      lijst.push({ naam: naam({ letter, teken }), trap: getal(k, trap, hoger), teken, los, stap, octaaf, midi, greep: greep(midi + lager), rol: rol(k, trap, hoger) });
     }
     return lijst;
   };

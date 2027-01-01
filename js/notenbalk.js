@@ -22,7 +22,7 @@ globalThis.Notenbalk = (() => {
   const TEKENS = { '-1': 'mol', 1: 'kruis', 2: 'dubbelkruis' };
   const merk = (klasse, letter) => `class="${klasse}" data-letter="${letter}"`;
 
-  // Eén noot met greep en trap (plaats in de toonladder, 1 = grondtoon); los is het voorteken voor de noot zelf, als dat er is
+  // Eén noot met greep en trap (plaats in de toonladder, zoals 1 of b3); los is het voorteken voor de noot zelf, als dat er is
   function noot(t, x, los) {
     let s = '';
     const yy = y(t.stap);
