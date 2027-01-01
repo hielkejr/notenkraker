@@ -8,13 +8,13 @@ globalThis.Voortekens = (() => {
   // Waar alles nu op het scherm staat
   function meet(el) {
     const lijst = q => [...el.querySelectorAll(q)].map(e => ({ e, letter: e.dataset.letter, plek: e.getBoundingClientRect() }));
-    return { vast: lijst('.vast'), los: lijst('.los'), namen: lijst('.naam'), vak: el.querySelector('.schuif').getBoundingClientRect() };
+    return { vast: lijst('.vast'), los: lijst('.los'), trappen: lijst('.trap'), vak: el.querySelector('.schuif').getBoundingClientRect() };
   }
 
-  // Elke noot, met greep en naam, begint op zijn oude plek
+  // Elke noot, met greep en trap, begint op zijn oude plek
   function schuifNoten(oud, nieuw, schaal) {
-    nieuw.namen.forEach(({ e, plek }, i) => {
-      const dx = (oud.namen[i].plek.left - plek.left) / schaal;
+    nieuw.trappen.forEach(({ e, plek }, i) => {
+      const dx = (oud.trappen[i].plek.left - plek.left) / schaal;
       if (Math.abs(dx) > .5) e.closest('.noot').animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], TIMING);
     });
   }

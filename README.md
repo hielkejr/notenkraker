@@ -1,6 +1,6 @@
 # Notenkraker
 
-Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonladder, voortekens en grepen. Bij mineur kies je tussen zuiver, harmonisch en melodisch. De grondtoon, de andere pentatonische noten en de verhoogde noten hebben elk een eigen kleur. De twee loepjes op de cirkel tonen de klinkende toonsoort en die voor Bes-trompet. Houd er een vast om die te kiezen: de noten en de toonsoort die je aantikt horen dan bij dat loepje. De grepen zijn altijd die van de Bes-trompet.
+Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonladder, voortekens en grepen. Bij mineur kies je tussen zuiver, harmonisch en melodisch. Onder elke noot staat de plaats in de toonladder, van 1 (de grondtoon) tot en met 7. De grondtoon, de andere pentatonische noten en de verhoogde noten hebben elk een eigen kleur. De twee loepjes op de cirkel tonen de klinkende toonsoort en die voor Bes-trompet. Houd er een vast om die te kiezen: de noten en de toonsoort die je aantikt horen dan bij dat loepje. De grepen zijn altijd die van de Bes-trompet.
 
 Tik op de sleutel om de voortekens voor de noten zelf te zetten, en nog een keer om ze terug te zetten.
 
