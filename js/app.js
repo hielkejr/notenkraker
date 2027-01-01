@@ -36,7 +36,7 @@ globalThis.TrompetApp = (() => {
       Object.assign(staat, { modus, kwint });
       toon();
     },
-    bijLoep(n) { tikje(); staat.loep = LOEPEN[n]; toon(); },
+    bijLoep(n, getrild) { if (!getrild) tikje(); staat.loep = LOEPEN[n]; toon(); },
   });
 
   let breedte = 0, soort = 'zuiver';               // soort mineur; begint altijd zuiver

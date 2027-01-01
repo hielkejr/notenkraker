@@ -1,18 +1,18 @@
 // Draaiknop met twaalf standen en twee ringen: majeur buiten, de parallelle mineur binnen.
 // Draaien door te slepen, of een toonsoort aantikken. Twee vaste loepen vergroten wat eronder ligt.
 // Eén loep is gekozen en heeft een ring: een aangetikte toonsoort komt daaronder te staan. Een loep
-// kies je door hem een seconde vast te houden.
+// kies je door hem vast te houden; op Android bepaalt het toestel hoe lang, en trilt het toestel daarbij zelf.
 // namen: {majeur, mineur}, per stand een lijst van een of twee schrijfwijzen
-// bijKeuze(stand, ring): andere toonsoort bovenaan. bijLoep(n): loep n gekozen
+// bijKeuze(stand, ring): andere toonsoort bovenaan. bijLoep(n, getrild): loep n gekozen
 globalThis.Draaiknop = (el, loepen, loepring, namen, { bijKeuze, bijLoep }) => {
   const { mod } = Muziek;
   const RINGEN = { majeur: 39.7, mineur: 26.5 };   // afstand tot het midden in procenten
   const LOEPHOEK = [0, 60], VERGROTING = 1.35;     // klinkend bovenaan, Bes-trompet twee kwinten verder
-  const TIK = 350, VASTHOUDEN = 1000;              // ms: een tik op een loep is korter dan TIK
+  const TIK = 350, VASTHOUDEN = 500;               // ms: korter dan TIK is een tik op een loep; VASTHOUDEN geldt buiten Android
 
   let stand = 0, ring = 'majeur', gekozen = 0;     // de keuze: wat er bovenaan staat, en welke loep geldt
   let hoek = 0, diepte = 0;                        // wat er te zien is; diepte van de loepen: 0 = majeurring, 1 = mineurring
-  let klok = 0, sleep = null, geenKlik = false;    // geenKlik: er is gesleept of vastgehouden
+  let klok = 0, sleep = null, geenKlik = false;    // geenKlik: laatste aanraking was slepen of op een loep
   const eindHoek = () => -stand * 30, eindDiepte = () => +(ring === 'mineur');
 
   // Plek ten opzichte van het midden; 0 graden is bovenaan
@@ -32,7 +32,7 @@ globalThis.Draaiknop = (el, loepen, loepring, namen, { bijKeuze, bijLoep }) => {
   const knoppen = Object.keys(RINGEN).flatMap(r => namen[r].map((naam, i) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: r });
     schrijf(b, naam);
-    b.addEventListener('click', () => { if (!geenKlik) kies(i, r); });
+    b.addEventListener('click', e => { if (!geenKlik || !e.detail) kies(i, r); });   // detail 0: met toetsen
     el.append(b);
     return { b, i, r };
   }));
@@ -48,8 +48,8 @@ globalThis.Draaiknop = (el, loepen, loepring, namen, { bijKeuze, bijLoep }) => {
     })),
   }));
 
-  // De stand onder de gekozen loep
-  const onderLoep = () => mod(stand + LOEPHOEK[gekozen] / 30, 12);
+  // De stand onder een loep
+  const onderLoep = (n = gekozen) => mod(stand + LOEPHOEK[n] / 30, 12);
 
   function plaats() {
     for (const { b, i, r } of knoppen) zet(b, punt(RINGEN[r], i * 30 + hoek));
@@ -108,24 +108,32 @@ globalThis.Draaiknop = (el, loepen, loepring, namen, { bijKeuze, bijLoep }) => {
     const r = el.getBoundingClientRect();
     return Math.atan2(e.clientX - r.left - r.width / 2, r.top + r.height / 2 - e.clientY) * 180 / Math.PI;
   };
-  // De loepen laten aanrakingen door naar de knop eronder; hier blijkt of er een onder de vinger ligt
+  // De loepen laten aanrakingen door naar de knop eronder; hier blijkt of er een onder de vinger ligt.
+  // Een tik of vasthouden wordt dan hieronder zelf afgehandeld, niet door een klik.
   const loepOnder = e => loepen.findIndex(loep => {
     const r = loep.getBoundingClientRect();
     return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) <= r.width / 2;
   });
+  function kiesLoep(n, getrild) {
+    if (n === gekozen) return;
+    gekozen = n;
+    markeer();
+    plaats();
+    bijLoep(n, getrild);
+  }
   el.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button) return;
-    geenKlik = false;
-    const s = sleep = { id: e.pointerId, x: e.clientX, y: e.clientY, vorige: richting(e), bezig: false, loep: loepOnder(e), tijd: e.timeStamp };
-    if (s.loep >= 0) s.wacht = setTimeout(() => {
-      if (s.loep === gekozen) return;
-      gekozen = s.loep;
-      markeer();
-      plaats();
-      bijLoep(gekozen);
-    }, VASTHOUDEN);
+    const loep = loepOnder(e), s = sleep = { id: e.pointerId, x: e.clientX, y: e.clientY, vorige: richting(e), bezig: false, loep, tijd: e.timeStamp };
+    geenKlik = loep >= 0;
+    const android = e.pointerType === 'touch' && /Android/.test(navigator.userAgent);   // dan volgt contextmenu
+    if (geenKlik && !android) s.wacht = setTimeout(kiesLoep, VASTHOUDEN, loep, false);
   });
-  el.addEventListener('contextmenu', e => e.preventDefault());   // anders breekt Android het vasthouden af
+  // Zo meldt Android lang indrukken. Omdat de app het afhandelt (preventDefault) trilt het toestel zelf
+  el.addEventListener('contextmenu', e => {
+    if (!(sleep?.loep >= 0)) return;
+    e.preventDefault();
+    if (!sleep.bezig) kiesLoep(sleep.loep, true);
+  });
   el.addEventListener('pointermove', e => {
     if (!sleep || e.pointerId !== sleep.id) return;
     if (!sleep.bezig) {
@@ -148,9 +156,8 @@ globalThis.Draaiknop = (el, loepen, loepring, namen, { bijKeuze, bijLoep }) => {
     const s = sleep;
     clearTimeout(s.wacht);
     sleep = null;
-    if (s.loep >= 0 && e.timeStamp - s.tijd > TIK) geenKlik = true;   // vastgehouden is geen tik
     if (s.bezig) draai();
-    setTimeout(() => { geenKlik = false; });       // pas na de klik die op het loslaten volgt
+    else if (s.loep >= 0 && e.type === 'pointerup' && e.timeStamp - s.tijd < TIK) kies(onderLoep(s.loep), ring);
   };
   el.addEventListener('pointerup', los);
   el.addEventListener('pointercancel', los);
