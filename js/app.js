@@ -29,15 +29,14 @@ globalThis.TrompetApp = (() => {
   // De knop draait onder twee vaste markeringen: klinkend bovenaan, Bes-trompet twee kwinten verder
   const ring = modus => Array.from({ length: 12 }, (_, i) => kort({ modus, kwint: M.gangbaar(i) }));
   const namen = { majeur: ring('majeur'), mineur: ring('mineur') };
-  const knop = Draaiknop($('knop'), [$('loep-klinkt'), $('loep-bes')], namen, {
+  const knop = Draaiknop($('knop'), [$('loep-klinkt'), $('loep-bes')], $('loepring'), namen, {
     bijKeuze(stand, modus) {
       const kwint = M.gangbaar(stand);
       if (kwint !== staat.kwint || modus !== staat.modus) tikje();
       Object.assign(staat, { modus, kwint });
       toon();
     },
-    bijVast: () => tikje(),
-    bijLoep(n) { staat.loep = LOEPEN[n]; toon(); },
+    bijLoep(n) { tikje(); staat.loep = LOEPEN[n]; toon(); },
   });
 
   let breedte = 0, soort = 'zuiver';               // soort mineur; begint altijd zuiver

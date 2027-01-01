@@ -1,10 +1,10 @@
 // Draaiknop met twaalf standen en twee ringen: majeur buiten, de parallelle mineur binnen.
 // Draaien door te slepen, of een toonsoort aantikken. Twee vaste loepen vergroten wat eronder ligt.
-// Eén loep is gekozen: een aangetikte toonsoort komt daaronder te staan. Een loep kies je door hem
-// een seconde vast te houden en los te laten.
+// Eén loep is gekozen en heeft een ring: een aangetikte toonsoort komt daaronder te staan. Een loep
+// kies je door hem een seconde vast te houden.
 // namen: {majeur, mineur}, per stand een lijst van een of twee schrijfwijzen
-// bijKeuze(stand, ring): andere toonsoort bovenaan. bijVast(): lang genoeg vastgehouden. bijLoep(n): loep n gekozen
-globalThis.Draaiknop = (el, loepen, namen, { bijKeuze, bijVast, bijLoep }) => {
+// bijKeuze(stand, ring): andere toonsoort bovenaan. bijLoep(n): loep n gekozen
+globalThis.Draaiknop = (el, loepen, loepring, namen, { bijKeuze, bijLoep }) => {
   const { mod } = Muziek;
   const RINGEN = { majeur: 39.7, mineur: 26.5 };   // afstand tot het midden in procenten
   const LOEPHOEK = [0, 60], VERGROTING = 1.35;     // klinkend bovenaan, Bes-trompet twee kwinten verder
@@ -57,6 +57,7 @@ globalThis.Draaiknop = (el, loepen, namen, { bijKeuze, bijVast, bijLoep }) => {
     for (const { loep, graden, teksten } of glazen) {
       const midden = punt(straal, graden), dichtst = Math.round((graden - hoek) / 30);
       zet(loep, midden);
+      if (loep === loepen[gekozen]) zet(loepring, midden);
       for (const t of teksten) {
         const plek = dichtst + t.naast, p = punt(RINGEN[t.r], plek * 30 + hoek), i = mod(plek, 12);
         zet(t.tekst, { x: VERGROTING * (p.x - midden.x), y: VERGROTING * (p.y - midden.y) }, 'cqw');
@@ -70,7 +71,6 @@ globalThis.Draaiknop = (el, loepen, namen, { bijKeuze, bijVast, bijLoep }) => {
       b.setAttribute('aria-pressed', actief);
       b.tabIndex = actief ? 0 : -1;
     }
-    loepen.forEach((loep, n) => loep.classList.toggle('gekozen', n === gekozen));
   }
 
   // Zet de knop op de gekozen stand, met een animatie of direct
@@ -113,18 +113,16 @@ globalThis.Draaiknop = (el, loepen, namen, { bijKeuze, bijVast, bijLoep }) => {
     const r = loep.getBoundingClientRect();
     return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) <= r.width / 2;
   });
-  function laatLos() {                             // einde van het vasthouden van een loep
-    clearTimeout(sleep.wacht);
-    loepen[sleep.loep]?.classList.remove('klaar');
-  }
   el.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button) return;
     geenKlik = false;
-    const s = sleep = { id: e.pointerId, x: e.clientX, y: e.clientY, vorige: richting(e), bezig: false, loep: loepOnder(e), vast: false, tijd: e.timeStamp };
+    const s = sleep = { id: e.pointerId, x: e.clientX, y: e.clientY, vorige: richting(e), bezig: false, loep: loepOnder(e), tijd: e.timeStamp };
     if (s.loep >= 0) s.wacht = setTimeout(() => {
-      s.vast = geenKlik = true;
-      loepen[s.loep].classList.add('klaar');
-      bijVast();
+      if (s.loep === gekozen) return;
+      gekozen = s.loep;
+      markeer();
+      plaats();
+      bijLoep(gekozen);
     }, VASTHOUDEN);
   });
   el.addEventListener('contextmenu', e => e.preventDefault());   // anders breekt Android het vasthouden af
@@ -133,7 +131,7 @@ globalThis.Draaiknop = (el, loepen, namen, { bijKeuze, bijVast, bijLoep }) => {
     if (!sleep.bezig) {
       if (Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) < 8) return;
       sleep.bezig = geenKlik = true;
-      laatLos();
+      clearTimeout(sleep.wacht);
       cancelAnimationFrame(klok);
       diepte = eindDiepte();
       el.setPointerCapture(e.pointerId);
@@ -148,15 +146,10 @@ globalThis.Draaiknop = (el, loepen, namen, { bijKeuze, bijVast, bijLoep }) => {
   const los = e => {
     if (!sleep || e.pointerId !== sleep.id) return;
     const s = sleep;
-    laatLos();
+    clearTimeout(s.wacht);
     sleep = null;
-    if (s.loep >= 0 && e.timeStamp - s.tijd > TIK) geenKlik = true;   // te vroeg losgelaten: niets doen
+    if (s.loep >= 0 && e.timeStamp - s.tijd > TIK) geenKlik = true;   // vastgehouden is geen tik
     if (s.bezig) draai();
-    else if (s.vast && e.type === 'pointerup' && s.loep !== gekozen) {
-      gekozen = s.loep;
-      markeer();
-      bijLoep(gekozen);
-    }
     setTimeout(() => { geenKlik = false; });       // pas na de klik die op het loslaten volgt
   };
   el.addEventListener('pointerup', los);
