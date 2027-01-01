@@ -32,10 +32,10 @@ globalThis.Voortekens = (() => {
     return g.animate([beeld(van, zicht[0]), beeld(naar, zicht[1])], TIMING).finished;
   }
 
-  function verplaats(el, k, soort, voor) {
+  function verplaats(el, blad, voor) {
     el.querySelector('.vlucht')?.remove();         // vorige animatie nog bezig
     const oud = meet(el);
-    Notenbalk.teken(el, k, soort, { voor, behoud: true });
+    Notenbalk.teken(el, blad, { voor, behoud: true });
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const nieuw = meet(el), { schaal } = el.maat;
     schuifNoten(oud, nieuw, schaal);

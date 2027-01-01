@@ -1,12 +1,13 @@
 # Notenkraker
 
-Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonladder, voortekens en grepen. Bij mineur kies je tussen zuiver, harmonisch en melodisch. De grondtoon, de andere pentatonische noten en de verhoogde noten hebben elk een eigen kleur. Tik op de sleutel om de voortekens voor de noten zelf te zetten, en nog een keer om ze terug te zetten.
+Webapp voor Bes-trompet: kies een toonsoort op de kwintencirkel en zie de toonladder, voortekens en grepen. Bij mineur kies je tussen zuiver, harmonisch en melodisch. De grondtoon, de andere pentatonische noten en de verhoogde noten hebben elk een eigen kleur. De twee loepjes op de cirkel tonen de klinkende toonsoort en die voor Bes-trompet. Houd er een vast om die te kiezen: de noten en de toonsoort die je aantikt horen dan bij dat loepje. De grepen zijn altijd die van de Bes-trompet.
+
+Tik op de sleutel om de voortekens voor de noten zelf te zetten, en nog een keer om ze terug te zetten.
 
 De app herkent ook de toonsoort van muziek via de microfoon. Dat gebeurt helemaal op het apparaat zelf; er wordt niets opgenomen of verstuurd.
 
-<img src="afbeeldingen/notenkraker.png" width="260" alt="Notenkraker met de kwintencirkel op C en daaronder de toonladder van D majeur voor Bes-trompet, met grepen">
-<img src="afbeeldingen/notenkraker-voortekens.png" width="260" alt="Dezelfde toonladder van D majeur, met de kruisen voor de noten in plaats van bij de sleutel">
-<img src="afbeeldingen/notenkraker-mineur.png" width="260" alt="Notenkraker met de kwintencirkel op Am en daaronder de harmonische toonladder van B mineur voor Bes-trompet, met grepen">
+<img src="afbeeldingen/notenkraker-mineur.png" width="260" alt="Notenkraker met het loepje voor Bes-trompet gekozen en daaronder de harmonische toonladder van B mineur, met grepen">
+<img src="afbeeldingen/notenkraker-luisteren.png" width="260" alt="Notenkraker luistert mee via de microfoon: een golfvorm met daaronder 'Mogelijk C majeur of A mineur'">
 
 De app is te installeren vanuit de browser en werkt daarna ook zonder internet.
 
