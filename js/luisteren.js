@@ -26,7 +26,7 @@
     knop.classList.toggle('aan', aan);
     knop.setAttribute('aria-label', label);
     knop.title = label;
-    $('golf').hidden = !aan;
+    $('uitslag').classList.toggle('luistert', aan);   // toont de golfvorm
     if (!aan) { luisteraar = null; slot?.release().catch(() => {}); slot = null; }
   }
 

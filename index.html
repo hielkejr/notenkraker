@@ -27,25 +27,29 @@
       </button>
     </div>
   </section>
-  <section class="uitslag" id="uitslag" aria-label="Herkende toonsoort" hidden>
-    <canvas id="golf" aria-hidden="true" hidden></canvas>
-    <p id="gehoord" role="status"></p>
-    <div class="keuzes" id="keuzes"></div>
-  </section>
-  <section class="muziek">
-    <div class="kop" aria-live="polite">
-      <h1 id="titel"></h1>
-      <p id="voortekens"></p>
-    </div>
-    <div class="soorten" id="soorten" role="group" aria-label="Soort mineur" hidden>
-      <button type="button" data-soort="zuiver">Zuiver</button><button type="button" data-soort="harmonisch">Harmonisch</button><button type="button" data-soort="melodisch">Melodisch</button>
-    </div>
-    <div class="blad"><div class="noten" id="noten"></div></div>
-    <div class="legenda">
-      <span><i class="grondtoon"></i>Grondtoon</span><span><i class="penta"></i>Pentatonisch</span><span id="verhoogd" hidden><i class="verhoogd"></i>Verhoogd</span>
-      <button type="button" id="anders" class="klein" hidden></button>
-    </div>
-  </section>
+  <div class="rechts">
+    <section class="uitslag" id="uitslag" aria-label="Herkende toonsoort" hidden>
+      <canvas id="golf" aria-hidden="true"></canvas>
+      <p id="gehoord" role="status"></p>
+      <div class="keuzes" id="keuzes"></div>
+    </section>
+    <section class="muziek">
+      <div class="boven">
+        <div class="kop" aria-live="polite">
+          <h1 id="titel"></h1>
+          <p id="voortekens"></p>
+        </div>
+        <div class="soorten" id="soorten" role="group" aria-label="Soort mineur" hidden>
+          <button type="button" data-soort="zuiver">Zuiver</button><button type="button" data-soort="harmonisch">Harmonisch</button><button type="button" data-soort="melodisch">Melodisch</button>
+        </div>
+      </div>
+      <div class="blad"><div class="noten" id="noten"></div></div>
+      <div class="legenda">
+        <span><i class="grondtoon"></i>Grondtoon</span><span><i class="penta"></i>Pentatonisch</span><span id="verhoogd" hidden><i class="verhoogd"></i>Verhoogd</span>
+        <button type="button" id="anders" class="klein" hidden></button>
+      </div>
+    </section>
+  </div>
 </main>
 <script src="js/symbolen.js"></script>
 <script src="js/muziek.js"></script>

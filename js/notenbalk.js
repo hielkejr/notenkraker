@@ -1,7 +1,7 @@
 // Tekent de noten met grepen op één rij. Sleutel en voortekens staan vast, de noten schuiven eronder.
 globalThis.Notenbalk = (() => {
   const INKT = '#2f1a0b', RAND = 12;               // RAND: ruimte vóór de eerste en na de laatste noot
-  const AFSTAND = { sleutel: 26, noten: 30 };      // ruimte per noot, naar waar de voortekens staan
+  const AFSTAND = 28;                              // ruimte per noot
   const BREED = 320;                               // zoveel past er minstens in beeld: met 7 voortekens nog ruim een octaaf
   const y = stap => 90 - 4 * (stap - 30);          // stap 30 = E4, onderste lijn
   const KRUIS = [38, 35, 39, 36, 33, 37, 34], MOL = [34, 37, 33, 36, 32, 35, 31];
@@ -53,26 +53,27 @@ globalThis.Notenbalk = (() => {
     const vast = 38 + (voor ? 0 : Math.abs(k.kwint) * 8), zicht = totaal - vast;
     const links = eersteLos ? 20 : RAND;           // plek voor het voorteken van de eerste noot
     // Op brede schermen vullen de noten de balk
-    const dx = Math.max(AFSTAND[voor ? 'noten' : 'sleutel'], (zicht - links - RAND) / aantal);
+    const dx = Math.max(AFSTAND, (zicht - links - RAND) / aantal);
     return { schaal, totaal, vast, zicht, links, dx };
   }
 
-  // Welke noot er in het midden staat, als plek in de rij (mag tussen twee noten in liggen)
-  function middelste(el) {
-    const { schaal, zicht, links, dx } = el.maat;
-    return (el.querySelector('.schuif').scrollLeft / schaal + zicht / 2 - links) / dx;
+  // Het midden van het zichtbare stuk: de plek in de rij noten (mag tussen twee noten in liggen) en op de balk
+  function midden(el) {
+    const { schaal, vast, zicht, links, dx } = el.maat;
+    return { plek: (el.querySelector('.schuif').scrollLeft / schaal + zicht / 2 - links) / dx, x: vast + zicht / 2 };
   }
 
   // Tekent in el en zet de toonladder van grondtoon tot grondtoon in het midden,
   // of zo dicht erbij als kan zonder een leeg stuk naast de eerste of laatste noot
   // blad: {k, soort, klinkend}, zie Muziek.noten
   // voor: voortekens voor de noten in plaats van bij de sleutel
-  // behoud: laat dezelfde noten in beeld staan
+  // behoud: laat de noten staan waar ze staan
   function teken(el, { k, soort, klinkend }, { voor = false, behoud = false } = {}) {
     const noten = Muziek.noten(k, soort, klinkend), los = t => voor ? TEKENS[t.teken] : t.los;
     const eerste = noten.findIndex(t => t.rol === 'grondtoon' && t.midi >= (klinkend ? 55 : 57));   // middenregister
-    const plek = behoud ? middelste(el) : eerste + 4;
+    const oud = behoud && midden(el);
     const { schaal, totaal, vast, zicht, links, dx } = el.maat = meet(el, k, noten.length, voor, los(noten[0]));
+    const { plek, x } = oud || { plek: eerste + 4, x: vast + zicht / 2 };
 
     const label = `${Muziek.toonsoortNaam(k)}${k.modus === 'mineur' ? ' ' + soort : ''}: ` +
       noten.map(t => `${t.naam} ${t.greep ? 'ventiel ' + [...t.greep].join(' ') : 'los'}`).join(', ');
@@ -83,7 +84,7 @@ globalThis.Notenbalk = (() => {
         svg(links + noten.length * dx + RAND, schaal, rijNoten, `role="img" aria-label="${label}"`)}</div>` +
       // De sleutel met de voortekens is een knop, als er iets te verplaatsen valt
       (k.kwint ? `<button type="button" class="sleutel" aria-label="Voortekens voor de noten" aria-pressed="${voor}" style="top:${(44 - BOVEN) * schaal}px;width:${vast * schaal}px;height:${70 * schaal}px"></button>` : '');
-    el.querySelector('.schuif').scrollLeft = (links + plek * dx - zicht / 2) * schaal;   // stopt vanzelf bij de eerste en laatste noot
+    el.querySelector('.schuif').scrollLeft = (links + plek * dx - (x - vast)) * schaal;   // stopt vanzelf bij de eerste en laatste noot
   }
 
   // Schuiven met vinger of muis, zelf afgehandeld: in Firefox op Android deed het ingebouwde

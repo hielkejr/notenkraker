@@ -1,6 +1,6 @@
 // Verplaatst de voortekens tussen de sleutel en de noten, met een animatie. Elk voorteken bij de sleutel
-// splitst zich naar zijn noten in beeld, en op de terugweg komen ze daar weer samen. De noten schuiven
-// tegelijk naar hun nieuwe plek, want met voortekens ervoor staan ze verder uit elkaar.
+// splitst zich naar zijn noten in beeld, en op de terugweg komen ze daar weer samen. De noten blijven
+// staan; alleen aan het begin van de rij schuiven ze mee, omdat de sleutel dan meer of minder plek inneemt.
 globalThis.Voortekens = (() => {
   const TIMING = { duration: 260, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'both' };
   const svg = naam => document.createElementNS('http://www.w3.org/2000/svg', naam);
@@ -15,7 +15,7 @@ globalThis.Voortekens = (() => {
   function schuifNoten(oud, nieuw, schaal) {
     nieuw.namen.forEach(({ e, plek }, i) => {
       const dx = (oud.namen[i].plek.left - plek.left) / schaal;
-      e.closest('.noot').animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], TIMING);
+      if (Math.abs(dx) > .5) e.closest('.noot').animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], TIMING);
     });
   }
 
