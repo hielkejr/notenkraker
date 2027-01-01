@@ -22,7 +22,12 @@ globalThis.Notenbalk = (() => {
   const TEKENS = { '-1': 'mol', 1: 'kruis', 2: 'dubbelkruis' };
   const merk = (klasse, letter) => `class="${klasse}" data-letter="${letter}"`;
 
-  // Eén noot met greep en trap (plaats in de toonladder, zoals 1 of b3); los is het voorteken voor de noot zelf, als dat er is
+  // Plaats in de toonladder, met een molteken ervoor als de toon lager is dan in majeur
+  const trap = (t, x, yy) => t.verlaagd
+    ? `<path d="${Symbolen.mol}" transform="translate(${x - 6.4} ${yy - 3}) scale(.0195 -.0195)"/><text x="${x + 2.6}" y="${yy}">${t.trap}</text>`
+    : `<text x="${x}" y="${yy}">${t.trap}</text>`;
+
+  // Eén noot met greep en trap; los is het voorteken voor de noot zelf, als dat er is
   function noot(t, x, los) {
     let s = '';
     const yy = y(t.stap);
@@ -33,7 +38,7 @@ globalThis.Notenbalk = (() => {
     s += symbool('noot', x - 6.75, yy);
     if (los) s += symbool(los, x - (los === 'mol' ? 15 : 16.5), yy, t.rol === 'verhoogd' ? '' : merk('los', t.naam[0]));
     if (t.rol) s += `<rect x="${x - 12}" y="${ONDER + 4}" width="24" height="18" rx="9" class="pil ${t.rol}"/>`;
-    s += `<text x="${x}" y="${ONDER + 17.5}" class="trap ${t.rol}">${t.trap}</text>`;
+    s += `<g class="trap ${t.rol}">${trap(t, x, ONDER + 17.5)}</g>`;
     return `<g class="noot">${s}</g>`;
   }
 
